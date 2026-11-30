@@ -1,0 +1,84 @@
+<view class="page page--fixedbottom">
+  <view class="loading" wx:if="{{loading && !users.length}}">加载中…</view>
+
+  <block wx:elif="{{users.length}}">
+    <view class="usr" wx:for="{{users}}" wx:key="id" data-id="{{item.id}}" bindlongpress="onLongPress">
+      <view class="usr__avatar">{{item.initial}}</view>
+      <view class="grow">
+        <view class="row gap-s">
+          <text class="usr__name strong">{{item.displayName || item.username}}</text>
+          <text class="tag {{item.role === 'ADMIN' ? 'tag--blue' : ''}}">{{item.role === 'ADMIN' ? '管理员' : '普通用户'}}</text>
+          <text class="tag tag--red" wx:if="{{item.status !== 1}}">已禁用</text>
+        </view>
+        <view class="muted" style="font-size:22rpx;margin-top:6rpx;">
+          {{item.username}}<text wx:if="{{item.email}}"> · {{item.email}}</text>
+        </view>
+        <view class="muted" style="font-size:22rpx;">
+          创建 {{item.createdText}}<text wx:if="{{item.lastLoginAt}}"> · 最近登录 {{item.lastLoginText}}</text>
+        </view>
+      </view>
+      <text class="usr__edit" data-id="{{item.id}}" catchtap="onEdit">编辑</text>
+    </view>
+
+    <view class="loading" wx:if="{{loading}}">加载中…</view>
+    <view class="muted" style="text-align:center;font-size:24rpx;padding:16rpx 0;" wx:else>
+      共 {{totalElements}} 个用户{{hasMore ? '，上拉加载更多' : ''}}
+    </view>
+  </block>
+
+  <empty wx:else text="没有用户" />
+
+  <view class="actionbar">
+    <button class="btn btn--primary btn--block" bindtap="onOpenCreate">＋ 新建用户</button>
+  </view>
+
+  <!-- 新建 / 编辑用户 -->
+  <view class="mask" wx:if="{{sheetVisible}}" catchtouchmove="noop">
+    <view class="sheet">
+      <view class="sheet__title">
+        <text>{{editing ? '编辑用户' : '新建用户'}}</text>
+        <text class="sheet__close" bindtap="onCloseSheet">✕</text>
+      </view>
+
+      <view class="field" wx:if="{{!editing}}">
+        <text class="field__label">用户名<span class="req">*</span></text>
+        <input class="input" value="{{form.username}}" bindinput="onFormInput" data-field="username" placeholder="登录用" maxlength="50" />
+      </view>
+
+      <view class="field" wx:if="{{!editing}}">
+        <text class="field__label">密码<span class="req">*</span></text>
+        <input class="input" password value="{{form.password}}" bindinput="onFormInput" data-field="password" placeholder="至少 6 位" />
+      </view>
+
+      <view class="field">
+        <text class="field__label">显示名称</text>
+        <input class="input" value="{{form.displayName}}" bindinput="onFormInput" data-field="displayName" placeholder="可选" maxlength="100" />
+      </view>
+
+      <view class="field">
+        <text class="field__label">邮箱</text>
+        <input class="input" value="{{form.email}}" bindinput="onFormInput" data-field="email" placeholder="可选" maxlength="100" />
+      </view>
+
+      <view class="field">
+        <text class="field__label">角色<span class="req">*</span></text>
+        <picker mode="selector" range="{{roles}}" range-key="label" value="{{roleIndex}}" bindchange="onRoleChange">
+          <view class="picker">
+            <text>{{roles[roleIndex].label}}</text>
+            <text>▾</text>
+          </view>
+        </picker>
+      </view>
+
+      <view class="field">
+        <text class="field__label">状态</text>
+        <view class="row gap-s">
+          <switch checked="{{form.status === 1}}" bindchange="onStatusChange" color="#1677ff" />
+          <text class="muted">{{form.status === 1 ? '启用' : '禁用'}}</text>
+        </view>
+      </view>
+
+      <button class="btn btn--primary btn--block" bindtap="onSubmit" loading="{{submitting}}" disabled="{{submitting}}">保存</button>
+    </view>
+  </view>
+</view>

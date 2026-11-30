@@ -1,0 +1,7 @@
+{
+  "usingComponents": {
+    "empty": "/components/empty/index",
+    "privacy-dialog": "/components/privacy-dialog/index"
+  },
+  "navigationBarTitleText": "我的保管箱"
+}

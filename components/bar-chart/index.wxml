@@ -1,0 +1,13 @@
+<view class="chart" wx:if="{{bars.length}}">
+  <view class="chart__plot" style="height: {{barHeight}}rpx;">
+    <view class="chart__col" wx:for="{{bars}}" wx:key="label">
+      <text class="chart__val">{{item.text}}</text>
+      <view class="chart__bar" style="height: {{item.height}}%;"></view>
+    </view>
+  </view>
+  <view class="chart__axis">
+    <view class="chart__axis-cell" wx:for="{{bars}}" wx:key="label">
+      <text class="chart__label">{{item.label}}</text>
+    </view>
+  </view>
+</view>

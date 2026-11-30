@@ -1,0 +1,32 @@
+.veh {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  background: #fff;
+  border-radius: 14rpx;
+  padding: 24rpx;
+  margin-bottom: 16rpx;
+}
+.veh__icon {
+  font-size: 44rpx;
+  width: 72rpx;
+  text-align: center;
+  flex-shrink: 0;
+}
+.veh__name {
+  font-size: 30rpx;
+}
+.veh__arrow {
+  color: rgba(0, 0, 0, 0.25);
+  font-size: 36rpx;
+  flex-shrink: 0;
+}
+
+.menu {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 26rpx 0;
+}
+.menu__label { font-size: 28rpx; }
+.menu__arrow { color: rgba(0, 0, 0, 0.25); font-size: 34rpx; }

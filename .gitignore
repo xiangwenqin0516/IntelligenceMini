@@ -1,0 +1,20 @@
+# 依赖与构建产物
+node_modules/
+miniprogram_npm/
+
+# 隧道脚本产生的临时文件
+deploy/tunnel.log
+deploy/tunnel.err.log
+deploy/cloudflared.exe
+deploy/*.bak
+
+# tunnel.ps1 自动改写 API_BASE 时的备份
+config/index.js.bak
+
+# 本地开发者工具配置
+project.private.config.json
+
+# 编辑器
+.idea/
+.vscode/
+.DS_Store

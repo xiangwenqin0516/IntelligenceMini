@@ -1,0 +1,8 @@
+{
+  "usingComponents": {
+    "empty": "/components/empty/index",
+    "stat-grid": "/components/stat-grid/index",
+    "bar-chart": "/components/bar-chart/index"
+  },
+  "navigationBarTitleText": "车辆详情"
+}

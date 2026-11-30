@@ -1,0 +1,7 @@
+<view class="stat-grid" style="grid-template-columns: repeat({{columns}}, 1fr);">
+  <view class="stat" wx:for="{{items}}" wx:key="label">
+    <text class="stat__label">{{item.label}}</text>
+    <text class="stat__value" style="{{item.color ? 'color: ' + item.color : ''}}">{{item.value}}</text>
+    <text class="stat__sub" wx:if="{{item.sub}}">{{item.sub}}</text>
+  </view>
+</view>

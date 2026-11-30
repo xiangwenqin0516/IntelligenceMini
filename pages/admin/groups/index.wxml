@@ -1,0 +1,67 @@
+<view class="page page--fixedbottom">
+  <view class="loading" wx:if="{{loading && !groups.length}}">加载中…</view>
+
+  <block wx:elif="{{groups.length}}">
+    <view class="grp" wx:for="{{groups}}" wx:key="id">
+      <view class="grow" data-id="{{item.id}}" bindtap="onManageMembers">
+        <view class="grp__name strong">{{item.name}}</view>
+        <text class="grp__desc" wx:if="{{item.description}}">{{item.description}}</text>
+        <view class="row gap-s mt-s">
+          <text class="tag tag--blue">{{item.memberCount}} 名成员</text>
+          <text class="muted" style="font-size:22rpx;">更新 {{item.updatedText}}</text>
+        </view>
+      </view>
+      <view class="col gap-s">
+        <text class="item__link" data-id="{{item.id}}" bindtap="onEdit">编辑</text>
+        <text class="item__link item__link--danger" data-id="{{item.id}}" bindtap="onDelete">删除</text>
+      </view>
+    </view>
+  </block>
+
+  <empty wx:else text="还没有用户组" />
+
+  <view class="actionbar">
+    <button class="btn btn--primary btn--block" bindtap="onOpenCreate">＋ 新建用户组</button>
+  </view>
+
+  <!-- 新建 / 编辑用户组 -->
+  <view class="mask" wx:if="{{sheetVisible}}" catchtouchmove="noop">
+    <view class="sheet">
+      <view class="sheet__title">
+        <text>{{editing ? '编辑用户组' : '新建用户组'}}</text>
+        <text class="sheet__close" bindtap="onCloseSheet">✕</text>
+      </view>
+      <view class="field">
+        <text class="field__label">名称<span class="req">*</span></text>
+        <input class="input" value="{{form.name}}" bindinput="onFormInput" data-field="name" placeholder="如：财务组" maxlength="100" />
+      </view>
+      <view class="field">
+        <text class="field__label">描述</text>
+        <textarea class="textarea" style="min-height:120rpx;" value="{{form.description}}" bindinput="onFormInput" data-field="description" placeholder="可选" maxlength="255" />
+      </view>
+      <button class="btn btn--primary btn--block" bindtap="onSubmit" loading="{{submitting}}" disabled="{{submitting}}">保存</button>
+    </view>
+  </view>
+
+  <!-- 成员管理 -->
+  <view class="mask" wx:if="{{memberVisible}}" catchtouchmove="noop">
+    <view class="sheet">
+      <view class="sheet__title">
+        <text>成员管理 · {{currentGroup ? currentGroup.name : ''}}</text>
+        <text class="sheet__close" bindtap="onCloseMembers">✕</text>
+      </view>
+      <text class="muted" style="display:block;margin-bottom:16rpx;">点击用户即可加入 / 移出该组</text>
+
+      <view class="loading" wx:if="{{loadingMembers}}">加载中…</view>
+      <view class="mem" wx:for="{{members}}" wx:key="id" data-id="{{item.id}}" bindtap="onToggleMember">
+        <view class="checkbox {{item.inGroup ? 'checkbox--on' : ''}}">✓</view>
+        <view class="grow">
+          <text class="strong">{{item.displayName || item.username}}</text>
+          <text class="muted" style="font-size:22rpx;margin-left:12rpx;">{{item.username}}</text>
+        </view>
+        <text class="tag {{item.role === 'ADMIN' ? 'tag--blue' : ''}}">{{item.role === 'ADMIN' ? '管理员' : '用户'}}</text>
+      </view>
+      <empty wx:if="{{!loadingMembers && !members.length}}" text="没有可添加的用户" />
+    </view>
+  </view>
+</view>

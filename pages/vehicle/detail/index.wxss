@@ -1,0 +1,90 @@
+.hero {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+  background: linear-gradient(135deg, #001529 0%, #1677ff 100%);
+  border-radius: 20rpx;
+  padding: 36rpx 32rpx;
+  margin-bottom: 24rpx;
+  color: #fff;
+}
+.hero__icon {
+  font-size: 56rpx;
+}
+.hero__name {
+  font-size: 36rpx;
+  font-weight: 600;
+}
+
+.section {
+  margin-top: 28rpx;
+}
+.section__title {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: rgba(0, 0, 0, 0.65);
+  margin-bottom: 14rpx;
+}
+
+.cat-sum {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14rpx 0;
+  border-bottom: 1rpx solid #f4f5f7;
+  font-size: 26rpx;
+}
+.cat-sum:last-child { border-bottom: none; }
+
+.month {
+  padding: 16rpx 0;
+  border-bottom: 1rpx solid #f4f5f7;
+}
+.month:last-child { border-bottom: none; }
+.month__name {
+  font-size: 26rpx;
+  color: rgba(0, 0, 0, 0.65);
+}
+.month__total {
+  font-size: 28rpx;
+  font-weight: 600;
+  float: right;
+}
+.month__cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+  margin-top: 8rpx;
+  clear: both;
+}
+
+.exp {
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #f4f5f7;
+}
+.exp:last-child { border-bottom: none; }
+.exp__amount {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #cf1322;
+}
+.exp__desc {
+  display: block;
+  font-size: 24rpx;
+  color: rgba(0, 0, 0, 0.6);
+  margin-top: 8rpx;
+}
+.exp__ops {
+  display: flex;
+  justify-content: flex-end;
+  gap: 32rpx;
+  margin-top: 12rpx;
+}
+
+.item__link {
+  font-size: 26rpx;
+  color: #1677ff;
+}
+.item__link--danger {
+  color: #cf1322;
+}

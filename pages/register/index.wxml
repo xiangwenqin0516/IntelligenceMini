@@ -1,0 +1,27 @@
+<view class="page">
+  <view class="card">
+    <view class="card__title">注册新账号</view>
+    <text class="muted mb-l">第一个注册的用户会自动成为管理员。</text>
+
+    <view class="field">
+      <text class="field__label">用户名<span class="req">*</span></text>
+      <input class="input" value="{{username}}" bindinput="onInput" data-field="username" placeholder="登录用，建议字母数字" />
+    </view>
+    <view class="field">
+      <text class="field__label">密码<span class="req">*</span></text>
+      <input class="input" password value="{{password}}" bindinput="onInput" data-field="password" placeholder="至少 6 位" />
+    </view>
+    <view class="field">
+      <text class="field__label">邮箱</text>
+      <input class="input" value="{{email}}" bindinput="onInput" data-field="email" placeholder="可选" />
+    </view>
+    <view class="field">
+      <text class="field__label">显示名称</text>
+      <input class="input" value="{{displayName}}" bindinput="onInput" data-field="displayName" placeholder="可选，默认同用户名" />
+    </view>
+
+    <button class="btn btn--primary btn--block" bindtap="onSubmit" loading="{{submitting}}" disabled="{{submitting}}">
+      注册并登录
+    </button>
+  </view>
+</view>

@@ -1,0 +1,101 @@
+<view class="page page--fixedbottom">
+  <view class="loading" wx:if="{{loading}}">加载中…</view>
+
+  <block wx:elif="{{vehicle}}">
+    <!-- 车辆头部 -->
+    <view class="hero">
+      <text class="hero__icon">🚗</text>
+      <view class="grow">
+        <view class="hero__name">{{vehicle.name}}</view>
+        <view class="row gap-s mt-s">
+          <text class="tag tag--blue" wx:if="{{vehicle.plateNumber}}">{{vehicle.plateNumber}}</text>
+          <text class="tag">{{vehicle.fuelTypeLabel}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 统计 -->
+    <view class="card">
+      <view class="row-between mb-m">
+        <text class="card__title card__title--sm" style="margin-bottom:0;">费用统计</text>
+        <view class="row gap-s">
+          <picker mode="date" value="{{from}}" bindchange="onFromChange">
+            <view class="btn btn--sm">{{from || '起始'}}</view>
+          </picker>
+          <picker mode="date" value="{{to}}" bindchange="onToChange">
+            <view class="btn btn--sm">{{to || '结束'}}</view>
+          </picker>
+          <text class="btn btn--sm" bindtap="onClearRange">全部</text>
+        </view>
+      </view>
+
+      <view wx:if="{{stats}}">
+        <stat-grid items="{{statItems}}" columns="2" />
+
+        <view class="section" wx:if="{{byCategory.length}}">
+          <view class="section__title">按类别汇总</view>
+          <view class="cat-sum" wx:for="{{byCategory}}" wx:key="code">
+            <text class="grow">{{item.name}}（{{item.count}} 条）</text>
+            <text class="strong">¥ {{item.spentText}}</text>
+          </view>
+        </view>
+
+        <view class="section" wx:if="{{chartData.length > 1}}">
+          <view class="section__title">月度花费趋势</view>
+          <bar-chart items="{{chartData}}" barHeight="240" />
+        </view>
+
+        <view class="section" wx:if="{{monthlyDetail.length}}">
+          <view class="section__title">月度明细</view>
+          <view class="month" wx:for="{{monthlyDetail}}" wx:key="month">
+            <text class="month__name">{{item.month}}</text>
+            <text class="month__total">¥ {{item.totalSpentText}}</text>
+            <view class="month__cats" wx:if="{{item.cats.length}}">
+              <text class="muted" wx:for="{{item.cats}}" wx:key="code" style="font-size:22rpx;">
+                {{item.name}} ¥{{item.text}}
+              </text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <empty wx:if="{{stats && stats.totalCount === 0}}" text="该日期范围内没有记录" />
+    </view>
+
+    <!-- 费用记录 -->
+    <view class="card">
+      <view class="row-between mb-m">
+        <text class="card__title card__title--sm" style="margin-bottom:0;">费用记录（{{expenses.length}}）</text>
+        <text class="btn btn--sm" bindtap="onAddRecord">＋ 记一笔</text>
+      </view>
+
+      <block wx:if="{{expenses.length}}">
+        <view class="exp" wx:for="{{expenses}}" wx:key="id">
+          <view class="row gap-s">
+            <text class="tag {{item.isSystem ? 'tag--blue' : ''}}">{{item.categoryLabel}}</text>
+            <text class="grow"></text>
+            <text class="exp__amount">¥ {{item.amountText}}</text>
+          </view>
+          <view class="row gap-s mt-s">
+            <text class="muted" style="font-size:22rpx;">{{item.occurredAt}}</text>
+            <text class="muted" style="font-size:22rpx;" wx:if="{{item.odometerKm}}">{{item.odometerKm}} km</text>
+            <text class="tag tag--green" wx:if="{{item.consumptionText}}">{{item.consumptionText}}</text>
+          </view>
+          <text class="exp__desc" wx:if="{{item.description}}">{{item.description}}</text>
+          <text class="exp__desc" wx:if="{{item.notes}}">{{item.notes}}</text>
+          <view class="exp__ops">
+            <text class="item__link" data-id="{{item.id}}" bindtap="onEditRecord">编辑</text>
+            <text class="item__link item__link--danger" data-id="{{item.id}}" bindtap="onDeleteRecord">删除</text>
+          </view>
+        </view>
+      </block>
+
+      <empty wx:else text="还没有费用记录" />
+    </view>
+  </block>
+
+  <view class="actionbar">
+    <button class="btn" bindtap="onGoList">返回列表</button>
+    <button class="btn btn--primary" bindtap="onAddRecord">＋ 记一笔</button>
+  </view>
+</view>

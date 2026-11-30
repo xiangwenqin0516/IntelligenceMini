@@ -1,0 +1,51 @@
+.grp {
+  display: flex;
+  align-items: flex-start;
+  gap: 20rpx;
+  background: #fff;
+  border-radius: 14rpx;
+  padding: 24rpx;
+  margin-bottom: 16rpx;
+}
+.grp__name {
+  font-size: 30rpx;
+}
+.grp__desc {
+  display: block;
+  font-size: 24rpx;
+  color: rgba(0, 0, 0, 0.45);
+  margin-top: 6rpx;
+}
+
+.item__link {
+  font-size: 26rpx;
+  color: #1677ff;
+}
+.item__link--danger {
+  color: #cf1322;
+}
+
+.mem {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 22rpx 0;
+  border-bottom: 1rpx solid #f4f5f7;
+}
+.checkbox {
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: 8rpx;
+  border: 2rpx solid #d9dce1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: transparent;
+  font-size: 24rpx;
+  flex-shrink: 0;
+}
+.checkbox--on {
+  background: #1677ff;
+  border-color: #1677ff;
+  color: #fff;
+}

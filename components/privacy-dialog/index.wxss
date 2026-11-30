@@ -1,0 +1,44 @@
+.mask {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 48rpx;
+}
+.dialog {
+  width: 100%;
+  max-width: 600rpx;
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 32rpx 28rpx 24rpx;
+}
+.dialog__title {
+  font-size: 34rpx;
+  font-weight: 600;
+  color: #1f2329;
+  margin-bottom: 16rpx;
+}
+.dialog__body {
+  font-size: 26rpx;
+  color: rgba(0, 0, 0, 0.65);
+  line-height: 1.65;
+}
+.dialog__link {
+  margin-top: 18rpx;
+  font-size: 24rpx;
+  color: #1677ff;
+}
+.dialog__ops {
+  display: flex;
+  gap: 20rpx;
+  margin-top: 28rpx;
+}
+.dialog__ops .btn {
+  flex: 1;
+}

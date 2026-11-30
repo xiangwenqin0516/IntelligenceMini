@@ -1,0 +1,164 @@
+const api = require('../../utils/api')
+const fmt = require('../../utils/format')
+const clipboard = require('../../utils/clipboard')
+
+const MASK = '******'
+
+Page({
+  data: {
+    items: [],
+    apps: [],
+    keyword: '',
+    appId: 'all',
+    showAll: false,
+    loading: false,
+  },
+
+  onShow() {
+    this.load()
+  },
+
+  load() {
+    this.setData({ loading: true })
+    const params = { reveal: this.data.showAll }
+    if (this.data.appId !== 'all') params.appId = this.data.appId
+    if (this.data.keyword) params.keyword = this.data.keyword
+
+    Promise.all([api.vault.listItems(params), api.vault.listApps()])
+      .then((res) => {
+        const apps = res[1] || []
+        const iconMap = {}
+        apps.forEach((a) => {
+          iconMap[a.id] = a.icon || '📦'
+        })
+
+        const items = (res[0] || []).map((it) => {
+          const masked = it.password === MASK
+          return {
+            id: it.id,
+            appId: it.appId,
+            appName: it.appName,
+            icon: iconMap[it.appId] || '📦',
+            username: it.username,
+            password: it.password,
+            plainPassword: masked ? '' : it.password,
+            revealed: !masked,
+            url: it.url || '',
+            notes: it.notes || '',
+            updatedText: fmt.formatDateTime(it.updatedAt),
+          }
+        })
+
+        this.setData({ items, apps, loading: false })
+      })
+      .catch(() => this.setData({ loading: false }))
+  },
+
+  // ---------- 筛选 / 搜索 ----------
+  onFilterApp(e) {
+    const raw = e.currentTarget.dataset.appid
+    const appId = raw === 'all' ? 'all' : Number(raw)
+    this.setData({ appId }, () => this.load())
+  },
+
+  onKeywordInput(e) {
+    this.setData({ keyword: e.detail.value })
+  },
+
+  onSearch() {
+    this.load()
+  },
+
+  onToggleShowAll(e) {
+    const showAll = e.detail.value
+    this.setData({ showAll }, () => this.load())
+  },
+
+  // ---------- 明文 / 复制 ----------
+  onToggleReveal(e) {
+    const id = Number(e.currentTarget.dataset.id)
+    const item = this.data.items.find((i) => i.id === id)
+    if (!item) return
+
+    if (item.revealed) {
+      this.patchItem(id, { revealed: false, plainPassword: '' })
+      return
+    }
+
+    api.vault
+      .revealItem(id)
+      .then((r) => this.patchItem(id, { revealed: true, plainPassword: r.password }))
+      .catch(() => {})
+  },
+
+  patchItem(id, patch) {
+    const items = this.data.items.map((i) => (i.id === id ? Object.assign({}, i, patch) : i))
+    this.setData({ items })
+  },
+
+  onCopyUsername(e) {
+    clipboard.copyWithAutoClear(e.currentTarget.dataset.text, '用户名')
+  },
+
+  onCopyText(e) {
+    clipboard.copyWithAutoClear(e.currentTarget.dataset.text, '内容')
+  },
+
+  onCopyPassword(e) {
+    const id = Number(e.currentTarget.dataset.id)
+    const item = this.data.items.find((i) => i.id === id)
+    if (!item) return
+
+    if (item.revealed && item.plainPassword) {
+      // 明文已在本地，直接同步复制（iOS 要求在用户点击的同步上下文里写剪贴板）
+      clipboard.copyWithAutoClear(item.plainPassword, '密码')
+      return
+    }
+
+    // 还没显示明文：先取回来并显示，让用户再点一次「复制」
+    // （不能在网络请求回调里直接复制 —— iOS 会静默失败）
+    api.vault
+      .revealItem(id)
+      .then((r) => {
+        this.patchItem(id, { revealed: true, plainPassword: r.password })
+        wx.showToast({ title: '已显示密码，请再点一次「复制」', icon: 'none', duration: 2000 })
+      })
+      .catch(() => wx.showToast({ title: '获取明文失败', icon: 'none' }))
+  },
+
+  // ---------- 增删改 ----------
+  onGoCreate() {
+    wx.navigateTo({ url: '/pages/vault/edit/index' })
+  },
+
+  onGoImport() {
+    wx.navigateTo({ url: '/pages/vault/import/index' })
+  },
+
+  onEdit(e) {
+    wx.navigateTo({ url: '/pages/vault/detail/index?id=' + e.currentTarget.dataset.id })
+  },
+
+  onDelete(e) {
+    const id = Number(e.currentTarget.dataset.id)
+    const item = this.data.items.find((i) => i.id === id)
+    if (!item) return
+
+    wx.showModal({
+      title: '确认删除',
+      content: '确定删除「' + item.appName + ' / ' + item.username + '」吗？此操作不可撤销。',
+      confirmText: '删除',
+      confirmColor: '#cf1322',
+      success: (res) => {
+        if (!res.confirm) return
+        api.vault
+          .deleteItem(id)
+          .then(() => {
+            wx.showToast({ title: '已删除', icon: 'success' })
+            this.load()
+          })
+          .catch(() => {})
+      },
+    })
+  },
+})

@@ -1,0 +1,293 @@
+/* ==========================================================================
+   全局样式（百宝箱）
+   设计基线：8pt 栅格，主色 #1677ff，深色头部 #001529
+   ========================================================================== */
+
+page {
+  background: #f4f5f7;
+  color: #1f2329;
+  font-size: 28rpx;
+  line-height: 1.5;
+  font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'PingFang SC',
+    'Microsoft YaHei', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+view, text, button, input, textarea, picker, scroll-view {
+  box-sizing: border-box;
+}
+
+/* ---------- 布局 ---------- */
+.page {
+  min-height: 100vh;
+  padding: 24rpx 24rpx calc(48rpx + env(safe-area-inset-bottom));
+}
+.page--tabbar {
+  padding-bottom: calc(120rpx + env(safe-area-inset-bottom));
+}
+.page--fixedbottom {
+  padding-bottom: calc(180rpx + env(safe-area-inset-bottom));
+}
+.row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+.row-between {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+.row-wrap {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.col {
+  display: flex;
+  flex-direction: column;
+}
+.grow { flex: 1; min-width: 0; }
+.gap-s { gap: 8rpx; }
+.gap-m { gap: 16rpx; }
+.gap-l { gap: 24rpx; }
+.mt-s { margin-top: 8rpx; }
+.mt-m { margin-top: 16rpx; }
+.mt-l { margin-top: 24rpx; }
+.mb-m { margin-bottom: 16rpx; }
+.mb-l { margin-bottom: 24rpx; }
+
+.muted { color: rgba(0, 0, 0, 0.45); font-size: 24rpx; }
+.strong { font-weight: 600; }
+.mono {
+  font-family: 'SF Mono', Menlo, Consolas, Monaco, monospace;
+}
+.ellipsis {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.pre-wrap { white-space: pre-wrap; word-break: break-all; }
+
+/* ---------- 卡片 ---------- */
+.card {
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  margin-bottom: 24rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
+}
+.card__title {
+  font-size: 30rpx;
+  font-weight: 600;
+  margin-bottom: 16rpx;
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+.card__title--sm { font-size: 28rpx; }
+
+/* ---------- 按钮 ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 76rpx;
+  padding: 0 32rpx;
+  border-radius: 10rpx;
+  font-size: 28rpx;
+  line-height: 1;
+  background: #fff;
+  color: #1f2329;
+  border: 1rpx solid #d9dce1;
+}
+.btn::after { border: none; }
+.btn--primary {
+  background: #1677ff;
+  color: #fff;
+  border-color: #1677ff;
+}
+.btn--danger {
+  background: #fff;
+  color: #cf1322;
+  border-color: #ffccc7;
+}
+.btn--ghost {
+  background: transparent;
+  border-color: transparent;
+  color: #1677ff;
+}
+.btn--block { display: flex; width: 100%; }
+.btn--sm { height: 56rpx; padding: 0 20rpx; font-size: 24rpx; }
+.btn[disabled] {
+  opacity: 0.5;
+  color: #fff;
+}
+
+/* 底部固定操作条 */
+.actionbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 16rpx 24rpx calc(16rpx + env(safe-area-inset-bottom));
+  background: #fff;
+  border-top: 1rpx solid #eceef1;
+  display: flex;
+  gap: 16rpx;
+  z-index: 20;
+}
+.actionbar .btn { flex: 1; }
+
+/* ---------- 表单 ---------- */
+.field { margin-bottom: 24rpx; }
+.field__label {
+  font-size: 26rpx;
+  color: rgba(0, 0, 0, 0.65);
+  margin-bottom: 10rpx;
+  display: block;
+}
+.field__label .req { color: #cf1322; margin-left: 4rpx; }
+.input,
+.textarea,
+.picker {
+  width: 100%;
+  background: #f7f8fa;
+  border: 1rpx solid #e5e6eb;
+  border-radius: 10rpx;
+  padding: 20rpx;
+  font-size: 28rpx;
+  color: #1f2329;
+}
+.input { height: 80rpx; }
+.textarea { min-height: 160rpx; }
+.picker {
+  height: 80rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.picker--placeholder { color: rgba(0, 0, 0, 0.25); }
+.input--mono { font-family: 'SF Mono', Menlo, Consolas, Monaco, monospace; }
+.field__hint {
+  font-size: 22rpx;
+  color: rgba(0, 0, 0, 0.45);
+  margin-top: 8rpx;
+}
+.field__error {
+  font-size: 22rpx;
+  color: #cf1322;
+  margin-top: 8rpx;
+}
+
+/* ---------- 标签 ---------- */
+.tag {
+  display: inline-block;
+  padding: 4rpx 14rpx;
+  border-radius: 6rpx;
+  font-size: 22rpx;
+  line-height: 1.6;
+  background: #f0f2f5;
+  color: rgba(0, 0, 0, 0.65);
+}
+.tag--blue { background: #e6f4ff; color: #1677ff; }
+.tag--green { background: #f6ffed; color: #389e0d; }
+.tag--orange { background: #fff7e6; color: #d46b08; }
+.tag--red { background: #fff1f0; color: #cf1322; }
+
+/* ---------- 列表项 ---------- */
+.list-item {
+  background: #fff;
+  border-radius: 14rpx;
+  padding: 24rpx;
+  margin-bottom: 16rpx;
+}
+.list-item__title {
+  font-size: 30rpx;
+  font-weight: 600;
+}
+.list-item__meta {
+  font-size: 24rpx;
+  color: rgba(0, 0, 0, 0.45);
+}
+
+/* ---------- 遮罩弹层 ---------- */
+.mask {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 100;
+  display: flex;
+  align-items: flex-end;
+}
+.sheet {
+  width: 100%;
+  max-height: 86vh;
+  background: #fff;
+  border-radius: 24rpx 24rpx 0 0;
+  padding: 28rpx 24rpx calc(28rpx + env(safe-area-inset-bottom));
+  overflow-y: auto;
+}
+.sheet__title {
+  font-size: 32rpx;
+  font-weight: 600;
+  margin-bottom: 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.sheet__close {
+  font-size: 34rpx;
+  color: rgba(0, 0, 0, 0.35);
+  padding: 0 10rpx;
+}
+
+/* ---------- 分段控件 ---------- */
+.chips {
+  white-space: nowrap;
+  display: inline-flex;
+  gap: 12rpx;
+  padding: 4rpx 0;
+}
+.chip {
+  flex-shrink: 0;
+  padding: 12rpx 24rpx;
+  border-radius: 999rpx;
+  background: #fff;
+  border: 1rpx solid #e5e6eb;
+  font-size: 26rpx;
+  color: rgba(0, 0, 0, 0.65);
+}
+.chip--active {
+  background: #1677ff;
+  border-color: #1677ff;
+  color: #fff;
+}
+
+/* ---------- 搜索栏 ---------- */
+.searchbar {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  background: #fff;
+  border-radius: 12rpx;
+  padding: 0 20rpx;
+  height: 76rpx;
+}
+.searchbar input { flex: 1; height: 100%; font-size: 28rpx; }
+
+/* ---------- 分割线 ---------- */
+.divider { height: 1rpx; background: #f0f1f3; margin: 20rpx 0; }
+
+/* ---------- 加载态 ---------- */
+.loading {
+  padding: 80rpx 0;
+  text-align: center;
+  color: rgba(0, 0, 0, 0.45);
+  font-size: 26rpx;
+}

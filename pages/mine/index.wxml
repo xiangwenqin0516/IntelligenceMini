@@ -1,0 +1,75 @@
+<view class="page page--tabbar">
+  <!-- 用户卡片 -->
+  <view class="profile">
+    <view class="profile__avatar">{{avatarText}}</view>
+    <view class="grow">
+      <view class="profile__name">{{displayName}}</view>
+      <view class="profile__meta">
+        <text>{{username}}</text>
+        <text class="tag tag--blue" wx:if="{{isAdmin}}">管理员</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 功能入口 -->
+  <view class="card">
+    <view class="card__title card__title--sm">账号</view>
+    <view class="menu" bindtap="onChangePassword">
+      <text class="menu__label">修改密码</text>
+      <text class="menu__arrow">›</text>
+    </view>
+    <view class="menu" bindtap="onGoRegister">
+      <text class="menu__label">注册 / 添加账号</text>
+      <text class="menu__arrow">›</text>
+    </view>
+    <view class="menu" bindtap="onRefreshProfile">
+      <text class="menu__label">刷新账号信息</text>
+      <text class="menu__arrow">›</text>
+    </view>
+  </view>
+
+  <!-- 管理后台 -->
+  <view class="card" wx:if="{{isAdmin}}">
+    <view class="card__title card__title--sm">管理</view>
+    <view class="menu" bindtap="onGoUsers">
+      <text class="menu__label">用户管理</text>
+      <text class="menu__arrow">›</text>
+    </view>
+    <view class="menu" bindtap="onGoGroups">
+      <text class="menu__label">用户组</text>
+      <text class="menu__arrow">›</text>
+    </view>
+  </view>
+
+  <!-- 退出 -->
+  <view class="card">
+    <button class="btn btn--danger btn--block" bindtap="onLogout">退出登录</button>
+  </view>
+
+  <text class="muted" style="display:block;text-align:center;font-size:22rpx;">百宝箱 · 微信小程序</text>
+
+  <!-- 修改密码弹层 -->
+  <view class="mask" wx:if="{{pwdVisible}}" catchtouchmove="noop">
+    <view class="sheet">
+      <view class="sheet__title">
+        <text>修改密码</text>
+        <text class="sheet__close" bindtap="onClosePwd">✕</text>
+      </view>
+      <view class="field">
+        <text class="field__label">当前密码<span class="req">*</span></text>
+        <input class="input" password value="{{oldPassword}}" bindinput="onPwdInput" data-field="oldPassword" placeholder="请输入当前密码" />
+      </view>
+      <view class="field">
+        <text class="field__label">新密码<span class="req">*</span></text>
+        <input class="input" password value="{{newPassword}}" bindinput="onPwdInput" data-field="newPassword" placeholder="至少 6 位" />
+      </view>
+      <view class="field">
+        <text class="field__label">确认新密码<span class="req">*</span></text>
+        <input class="input" password value="{{confirmPassword}}" bindinput="onPwdInput" data-field="confirmPassword" placeholder="再输入一次" />
+      </view>
+      <button class="btn btn--primary btn--block" bindtap="onSubmitPwd" loading="{{pwdSubmitting}}" disabled="{{pwdSubmitting}}">
+        保存
+      </button>
+    </view>
+  </view>
+</view>

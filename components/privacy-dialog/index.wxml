@@ -1,0 +1,19 @@
+<view class="mask" wx:if="{{visible}}" catchtouchmove="noop">
+  <view class="dialog">
+    <view class="dialog__title">需要使用剪贴板</view>
+    <view class="dialog__body">
+      「百宝箱」用剪贴板来复制你保存的密码、用户名和网址。
+      复制的内容只写入你手机的系统剪贴板，不会上传到服务器，也不会被本小程序读取。
+    </view>
+    <view class="dialog__link" bindtap="onOpenContract">查看《用户隐私保护指引》</view>
+    <view class="dialog__ops">
+      <button class="btn" bindtap="onDisagree">暂不使用</button>
+      <button
+        id="agree-btn"
+        class="btn btn--primary"
+        open-type="agreePrivacyAuthorization"
+        bindagreeprivacyauthorization="onAgree"
+      >同意并继续</button>
+    </view>
+  </view>
+</view>

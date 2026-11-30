@@ -1,0 +1,53 @@
+<view class="page page--fixedbottom">
+  <view class="card">
+    <view class="card__title">{{isEdit ? '编辑条目' : '新建条目'}}</view>
+
+    <view class="field">
+      <text class="field__label">应用<span class="req">*</span></text>
+      <picker mode="selector" range="{{apps}}" range-key="label" value="{{appIndex}}" bindchange="onAppChange" disabled="{{!apps.length}}">
+        <view class="picker {{apps.length ? '' : 'picker--placeholder'}}">
+          <text>{{apps.length ? apps[appIndex].label : '还没有应用，请先到「应用管理」创建'}}</text>
+          <text wx:if="{{apps.length}}">▾</text>
+        </view>
+      </picker>
+    </view>
+
+    <view class="field">
+      <text class="field__label">用户名 / 账号<span class="req">*</span></text>
+      <input class="input" value="{{username}}" bindinput="onInput" data-field="username" placeholder="请输入用户名" />
+    </view>
+
+    <view class="field">
+      <text class="field__label">密码<span class="req" wx:if="{{!isEdit}}">*</span></text>
+      <view class="row gap-s">
+        <input
+          class="input grow input--mono"
+          password="{{!passwordVisible}}"
+          value="{{password}}"
+          bindinput="onInput"
+          data-field="password"
+          placeholder="{{isEdit ? '留空表示不修改密码' : '请输入密码'}}"
+        />
+        <text class="btn btn--sm" bindtap="onTogglePwdVisible">{{passwordVisible ? '隐藏' : '显示'}}</text>
+      </view>
+      <text class="field__hint" wx:if="{{isEdit}}">留空表示不修改密码</text>
+    </view>
+
+    <view class="field">
+      <text class="field__label">网址</text>
+      <input class="input" value="{{url}}" bindinput="onInput" data-field="url" placeholder="https://...（可选）" />
+    </view>
+
+    <view class="field">
+      <text class="field__label">备注</text>
+      <textarea class="textarea" value="{{notes}}" bindinput="onInput" data-field="notes" placeholder="可选" maxlength="500" />
+    </view>
+  </view>
+
+  <view class="actionbar">
+    <button class="btn" bindtap="onGoApps">应用管理</button>
+    <button class="btn btn--primary" bindtap="onSubmit" loading="{{submitting}}" disabled="{{submitting}}">
+      {{isEdit ? '保存' : '创建'}}
+    </button>
+  </view>
+</view>

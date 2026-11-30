@@ -1,0 +1,95 @@
+<view class="page page--fixedbottom">
+  <view class="loading" wx:if="{{loading}}">加载中…</view>
+
+  <block wx:elif="{{categories.length}}">
+    <view class="cat" wx:for="{{categories}}" wx:key="code">
+      <text class="cat__icon">{{item.icon || '•'}}</text>
+      <view class="grow">
+        <view class="row gap-s">
+          <text class="cat__name strong">{{item.name}}</text>
+          <text class="tag {{item.isSystem ? 'tag--blue' : ''}}">{{item.isSystem ? '系统' : '自定义'}}</text>
+        </view>
+        <view class="row gap-s mt-s">
+          <text class="cat__code mono">{{item.code}}</text>
+          <text class="muted" style="font-size:22rpx;">扩展字段 {{item.fieldCount}} 个</text>
+          <text class="muted" style="font-size:22rpx;">排序 {{item.sortOrder}}</text>
+        </view>
+      </view>
+      <view class="col gap-s">
+        <text class="item__link" data-code="{{item.code}}" bindtap="onEdit">编辑</text>
+        <text class="item__link item__link--danger" wx:if="{{!item.isSystem}}" data-code="{{item.code}}" bindtap="onDelete">删除</text>
+      </view>
+    </view>
+  </block>
+
+  <empty wx:else text="还没有类别" />
+
+  <view class="actionbar">
+    <button class="btn btn--primary btn--block" bindtap="onOpenCreate">＋ 新建自定义类别</button>
+  </view>
+
+  <!-- 新建 / 编辑 -->
+  <view class="mask" wx:if="{{sheetVisible}}" catchtouchmove="noop">
+    <view class="sheet">
+      <view class="sheet__title">
+        <text>{{editing ? '编辑类别：' + editing.name : '新建自定义类别'}}</text>
+        <text class="sheet__close" bindtap="onCloseSheet">✕</text>
+      </view>
+
+      <view class="field">
+        <text class="field__label">类别代码<span class="req">*</span></text>
+        <input class="input input--mono" value="{{form.code}}" bindinput="onFormInput" data-field="code" disabled="{{!!editing}}" placeholder="WASH" maxlength="50" />
+        <text class="field__hint">{{editing ? '系统预置类别的 code 不可改' : '只能英文/下划线，建议大写，如 WASH_TICKET'}}</text>
+      </view>
+
+      <view class="field">
+        <text class="field__label">显示名称<span class="req">*</span></text>
+        <input class="input" value="{{form.name}}" bindinput="onFormInput" data-field="name" placeholder="如：洗车" maxlength="50" />
+      </view>
+
+      <view class="field">
+        <text class="field__label">图标</text>
+        <input class="input" value="{{form.icon}}" bindinput="onFormInput" data-field="icon" placeholder="emoji，如 🚗（可选）" maxlength="20" />
+      </view>
+
+      <!-- 扩展字段 -->
+      <view class="field-box">
+        <view class="row-between mb-m">
+          <text style="font-size:26rpx;color:rgba(0,0,0,0.65);">扩展字段（除日期/金额/里程/描述/备注外的"特有字段"）</text>
+          <text class="btn btn--sm" bindtap="onAddField">＋ 加字段</text>
+        </view>
+
+        <view wx:if="{{!fields.length}}" class="muted" style="font-size:24rpx;">无扩展字段</view>
+
+        <view class="fld" wx:for="{{fields}}" wx:key="idx">
+          <view class="row gap-s">
+            <input class="input fld__key" value="{{item.key}}" bindinput="onFieldInput" data-index="{{index}}" data-field="key" placeholder="key" />
+            <input class="input grow" value="{{item.label}}" bindinput="onFieldInput" data-index="{{index}}" data-field="label" placeholder="显示名" />
+          </view>
+          <view class="row gap-s mt-s">
+            <picker mode="selector" range="{{fieldTypes}}" range-key="label" value="{{item.typeIndex}}" bindchange="onFieldType" data-index="{{index}}">
+              <view class="picker fld__type"><text>{{fieldTypes[item.typeIndex].label}}</text><text>▾</text></view>
+            </picker>
+            <input class="input fld__unit" value="{{item.unit}}" bindinput="onFieldInput" data-index="{{index}}" data-field="unit" placeholder="单位" />
+            <view class="row fld__req">
+              <switch checked="{{item.required}}" bindchange="onFieldRequired" data-index="{{index}}" color="#1677ff" style="transform:scale(0.75);" />
+              <text class="muted" style="font-size:22rpx;">必填</text>
+            </view>
+            <text class="btn btn--sm btn--danger" data-index="{{index}}" bindtap="onRemoveField">删</text>
+          </view>
+          <input
+            wx:if="{{item.type === 'select'}}"
+            class="input mt-s"
+            value="{{item.optionsText}}"
+            bindinput="onFieldInput"
+            data-index="{{index}}"
+            data-field="optionsText"
+            placeholder="下拉选项，用英文逗号分隔，如 A,B,C"
+          />
+        </view>
+      </view>
+
+      <button class="btn btn--primary btn--block" bindtap="onSubmit" loading="{{submitting}}" disabled="{{submitting}}">保存</button>
+    </view>
+  </view>
+</view>

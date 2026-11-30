@@ -1,0 +1,96 @@
+<view class="page page--fixedbottom">
+  <view class="card">
+    <view class="field">
+      <text class="field__label">类别<span class="req">*</span></text>
+      <picker mode="selector" range="{{categories}}" range-key="label" value="{{categoryIndex}}" bindchange="onCategoryChange" disabled="{{isEdit}}">
+        <view class="picker {{categories.length ? '' : 'picker--placeholder'}}">
+          <text>{{categories.length ? categories[categoryIndex].label : '没有可用类别'}}</text>
+          <text wx:if="{{categories.length}}">▾</text>
+        </view>
+      </picker>
+    </view>
+
+    <view class="field">
+      <text class="field__label">日期<span class="req">*</span></text>
+      <picker mode="date" value="{{form.occurredAt}}" bindchange="onDateChange">
+        <view class="picker">
+          <text>{{form.occurredAt}}</text>
+          <text>▾</text>
+        </view>
+      </picker>
+    </view>
+
+    <view class="field">
+      <text class="field__label">金额<span class="req">*</span></text>
+      <input class="input" type="digit" value="{{form.amount}}" bindinput="onFormInput" data-field="amount" placeholder="0.00" />
+    </view>
+
+    <view class="field">
+      <text class="field__label">当时里程 (km)</text>
+      <input class="input" type="digit" value="{{form.odometerKm}}" bindinput="onFormInput" data-field="odometerKm" placeholder="可选" />
+    </view>
+
+    <view class="field">
+      <text class="field__label">简短描述</text>
+      <input class="input" value="{{form.description}}" bindinput="onFormInput" data-field="description" placeholder="一句话说明" maxlength="200" />
+    </view>
+
+    <!-- 类别特有字段 -->
+    <view class="meta-box" wx:if="{{metaRows.length}}">
+      <view class="meta-box__title">📋 类别特有字段（{{currentCategoryName}}）</view>
+
+      <view class="field" wx:for="{{metaRows}}" wx:key="key">
+        <text class="field__label">{{item.label}}<text class="req" wx:if="{{item.required}}">*</text></text>
+
+        <!-- 布尔 -->
+        <view class="row" wx:if="{{item.type === 'boolean'}}">
+          <switch checked="{{item.value}}" bindchange="onMetaSwitch" data-index="{{index}}" color="#1677ff" />
+          <text class="muted" style="margin-left:16rpx;">{{item.value ? '是' : '否'}}</text>
+        </view>
+
+        <!-- 下拉 -->
+        <picker wx:elif="{{item.type === 'select'}}" mode="selector" range="{{item.options}}" value="{{item.pickIndex}}" bindchange="onMetaPick" data-index="{{index}}">
+          <view class="picker {{item.value ? '' : 'picker--placeholder'}}">
+            <text>{{item.value || '请选择'}}</text>
+            <text>▾</text>
+          </view>
+        </picker>
+
+        <!-- 日期 -->
+        <picker wx:elif="{{item.type === 'date'}}" mode="date" value="{{item.value}}" bindchange="onMetaDate" data-index="{{index}}">
+          <view class="picker {{item.value ? '' : 'picker--placeholder'}}">
+            <text>{{item.value || '请选择日期'}}</text>
+            <text>▾</text>
+          </view>
+        </picker>
+
+        <!-- 长文本 -->
+        <textarea wx:elif="{{item.type === 'text'}}" class="textarea" style="min-height:120rpx;" value="{{item.value}}" bindinput="onMetaInput" data-index="{{index}}" maxlength="500" />
+
+        <!-- 数字 / 文本 -->
+        <view wx:else class="row gap-s">
+          <input
+            class="input grow"
+            type="{{item.type === 'number' ? 'digit' : 'text'}}"
+            value="{{item.value}}"
+            bindinput="onMetaInput"
+            data-index="{{index}}"
+            placeholder="请输入{{item.label}}"
+          />
+          <text class="muted" wx:if="{{item.unit}}">{{item.unit}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="field">
+      <text class="field__label">备注</text>
+      <textarea class="textarea" value="{{form.notes}}" bindinput="onFormInput" data-field="notes" placeholder="可选" maxlength="500" />
+    </view>
+  </view>
+
+  <view class="actionbar">
+    <button class="btn btn--primary btn--block" bindtap="onSubmit" loading="{{submitting}}" disabled="{{submitting}}">
+      {{isEdit ? '保存' : '添加'}}
+    </button>
+  </view>
+</view>

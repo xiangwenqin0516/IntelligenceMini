@@ -1,0 +1,51 @@
+<view class="page">
+  <view class="loading" wx:if="{{loading}}">加载中…</view>
+
+  <block wx:elif="{{item}}">
+    <view class="card">
+      <view class="row gap-m mb-l">
+        <text style="font-size:52rpx;">{{item.icon}}</text>
+        <view class="grow">
+          <view class="detail__app">{{item.appName}}</view>
+          <text class="muted">创建于 {{item.createdText}}</text>
+        </view>
+      </view>
+
+      <view class="detail__row">
+        <text class="detail__label">用户名</text>
+        <text class="detail__value mono grow">{{item.username}}</text>
+        <text class="detail__btn" data-text="{{item.username}}" bindtap="onCopy">复制</text>
+      </view>
+
+      <view class="detail__row">
+        <text class="detail__label">密码</text>
+        <text class="detail__value mono grow {{item.revealed ? '' : 'detail__value--masked'}}">
+          {{item.revealed ? item.plainPassword : '••••••'}}
+        </text>
+        <text class="detail__btn" bindtap="onToggleReveal">{{item.revealed ? '隐藏' : '显示'}}</text>
+        <text class="detail__btn" bindtap="onCopyPassword">复制</text>
+      </view>
+
+      <view class="detail__row" wx:if="{{item.url}}">
+        <text class="detail__label">网址</text>
+        <text class="detail__value grow ellipsis">{{item.url}}</text>
+        <text class="detail__btn" data-text="{{item.url}}" bindtap="onCopy">复制</text>
+      </view>
+
+      <view class="detail__row" wx:if="{{item.notes}}">
+        <text class="detail__label">备注</text>
+        <text class="detail__value grow pre-wrap">{{item.notes}}</text>
+      </view>
+
+      <text class="muted" style="display:block;margin-top:8rpx;">最后更新 {{item.updatedText}}</text>
+    </view>
+
+    <view class="card">
+      <button class="btn btn--primary btn--block" bindtap="onEdit">编辑条目</button>
+      <button class="btn btn--danger btn--block mt-m" bindtap="onDelete">删除条目</button>
+    </view>
+  </block>
+
+  <!-- 隐私授权弹窗（剪贴板接口） -->
+  <privacy-dialog />
+</view>

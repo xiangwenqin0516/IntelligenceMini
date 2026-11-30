@@ -1,0 +1,62 @@
+<view class="page page--fixedbottom">
+  <view class="loading" wx:if="{{loading}}">加载中…</view>
+
+  <block wx:elif="{{apps.length}}">
+    <view class="app" wx:for="{{apps}}" wx:key="id">
+      <view class="app__icon">{{item.icon || '📦'}}</view>
+      <view class="grow">
+        <view class="app__name">{{item.name}}</view>
+        <text class="app__desc" wx:if="{{item.description}}">{{item.description}}</text>
+        <view class="row gap-s mt-s">
+          <text class="tag tag--blue">{{item.itemCount}} 条</text>
+          <text class="muted" style="font-size:22rpx;">更新于 {{item.updatedText}}</text>
+        </view>
+      </view>
+      <view class="app__ops">
+        <text class="item__link" data-id="{{item.id}}" bindtap="onEdit">编辑</text>
+        <text class="item__link item__link--danger" data-id="{{item.id}}" bindtap="onDelete">删除</text>
+      </view>
+    </view>
+  </block>
+
+  <empty wx:else text="还没有应用，先创建一个吧" />
+
+  <view class="actionbar">
+    <button class="btn btn--primary btn--block" bindtap="onOpenCreate">＋ 新建应用</button>
+  </view>
+
+  <!-- 新建 / 编辑弹层 -->
+  <view class="mask" wx:if="{{sheetVisible}}" catchtouchmove="noop">
+    <view class="sheet">
+      <view class="sheet__title">
+        <text>{{editing ? '编辑应用' : '新建应用'}}</text>
+        <text class="sheet__close" bindtap="onCloseSheet">✕</text>
+      </view>
+
+      <view class="field">
+        <text class="field__label">名称<span class="req">*</span></text>
+        <input class="input" value="{{form.name}}" bindinput="onFormInput" data-field="name" placeholder="如：GitHub、微信" maxlength="100" />
+      </view>
+
+      <view class="field">
+        <text class="field__label">描述</text>
+        <textarea class="textarea" value="{{form.description}}" bindinput="onFormInput" data-field="description" placeholder="可选" maxlength="255" />
+      </view>
+
+      <view class="field">
+        <text class="field__label">图标</text>
+        <view class="row gap-s" style="flex-wrap:wrap;">
+          <view
+            class="emoji {{form.icon === e ? 'emoji--active' : ''}}"
+            wx:for="{{emojiList}}"
+            wx:key="*this"
+            data-e="{{item}}"
+            bindtap="onPickEmoji"
+          >{{item}}</view>
+        </view>
+      </view>
+
+      <button class="btn btn--primary btn--block" bindtap="onSubmit" loading="{{submitting}}" disabled="{{submitting}}">保存</button>
+    </view>
+  </view>
+</view>

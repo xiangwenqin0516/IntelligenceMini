@@ -1,0 +1,55 @@
+.app {
+  display: flex;
+  align-items: flex-start;
+  gap: 20rpx;
+  background: #fff;
+  border-radius: 14rpx;
+  padding: 24rpx;
+  margin-bottom: 16rpx;
+}
+.app__icon {
+  font-size: 46rpx;
+  width: 72rpx;
+  text-align: center;
+  flex-shrink: 0;
+}
+.app__name {
+  font-size: 30rpx;
+  font-weight: 600;
+}
+.app__desc {
+  display: block;
+  font-size: 24rpx;
+  color: rgba(0, 0, 0, 0.45);
+  margin-top: 6rpx;
+}
+.app__ops {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+  flex-shrink: 0;
+}
+
+.item__link {
+  font-size: 26rpx;
+  color: #1677ff;
+}
+.item__link--danger {
+  color: #cf1322;
+}
+
+.emoji {
+  width: 76rpx;
+  height: 76rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36rpx;
+  border-radius: 12rpx;
+  border: 2rpx solid transparent;
+  background: #f7f8fa;
+}
+.emoji--active {
+  border-color: #1677ff;
+  background: #e6f4ff;
+}

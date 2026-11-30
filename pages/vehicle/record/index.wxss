@@ -1,0 +1,14 @@
+.meta-box {
+  background: #f7f8fa;
+  border-radius: 12rpx;
+  padding: 20rpx;
+  margin-bottom: 24rpx;
+}
+.meta-box__title {
+  font-size: 24rpx;
+  color: rgba(0, 0, 0, 0.65);
+  margin-bottom: 16rpx;
+}
+.meta-box .field:last-child {
+  margin-bottom: 0;
+}

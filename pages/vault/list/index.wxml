@@ -1,0 +1,95 @@
+<view class="page page--tabbar page--fixedbottom">
+
+  <!-- 应用筛选 -->
+  <scroll-view class="filter" scroll-x enable-flex>
+    <view class="chips">
+      <view class="chip {{appId === 'all' ? 'chip--active' : ''}}" data-appid="all" bindtap="onFilterApp">全部</view>
+      <view
+        class="chip {{appId === item.id ? 'chip--active' : ''}}"
+        wx:for="{{apps}}"
+        wx:key="id"
+        data-appid="{{item.id}}"
+        bindtap="onFilterApp"
+      >{{item.icon || '📦'}} {{item.name}} ({{item.itemCount}})</view>
+    </view>
+  </scroll-view>
+
+  <!-- 搜索 -->
+  <view class="row gap-s mt-m">
+    <view class="searchbar grow">
+      <text>🔍</text>
+      <input
+        value="{{keyword}}"
+        bindinput="onKeywordInput"
+        bindconfirm="onSearch"
+        confirm-type="search"
+        placeholder="搜索用户名 / 备注"
+      />
+    </view>
+    <button class="btn btn--sm" bindtap="onSearch">搜索</button>
+  </view>
+
+  <!-- 显示所有密码 -->
+  <view class="row gap-s mt-s" style="justify-content:flex-end;">
+    <text class="muted">显示所有密码</text>
+    <switch checked="{{showAll}}" bindchange="onToggleShowAll" color="#1677ff" style="transform:scale(0.8);" />
+  </view>
+
+  <!-- 列表 -->
+  <view class="mt-m">
+    <view class="loading" wx:if="{{loading}}">加载中…</view>
+
+    <block wx:elif="{{items.length}}">
+      <view class="item" wx:for="{{items}}" wx:key="id">
+        <view class="item__head">
+          <text class="item__icon">{{item.icon}}</text>
+          <text class="item__app strong">{{item.appName}}</text>
+          <text class="grow"></text>
+          <text class="muted" style="font-size:22rpx;">{{item.updatedText}}</text>
+        </view>
+
+        <view class="item__row">
+          <text class="item__label">用户名</text>
+          <text class="item__value mono grow ellipsis">{{item.username}}</text>
+          <text class="item__icon-btn" data-text="{{item.username}}" bindtap="onCopyUsername">复制</text>
+        </view>
+
+        <view class="item__row">
+          <text class="item__label">密码</text>
+          <text class="item__value mono grow {{item.revealed ? '' : 'item__value--masked'}}">
+            {{item.revealed ? item.plainPassword : '••••••'}}
+          </text>
+          <text class="item__icon-btn" data-id="{{item.id}}" bindtap="onToggleReveal">{{item.revealed ? '隐藏' : '显示'}}</text>
+          <text class="item__icon-btn" data-id="{{item.id}}" bindtap="onCopyPassword">复制</text>
+        </view>
+
+        <view class="item__row" wx:if="{{item.url}}">
+          <text class="item__label">网址</text>
+          <text class="item__value grow ellipsis">{{item.url}}</text>
+          <text class="item__icon-btn" data-text="{{item.url}}" bindtap="onCopyText">复制</text>
+        </view>
+
+        <view class="item__row" wx:if="{{item.notes}}">
+          <text class="item__label">备注</text>
+          <text class="item__value grow pre-wrap">{{item.notes}}</text>
+        </view>
+
+        <view class="item__foot">
+          <text class="item__link" data-id="{{item.id}}" bindtap="onEdit">编辑</text>
+          <text class="item__link item__link--danger" data-id="{{item.id}}" bindtap="onDelete">删除</text>
+        </view>
+      </view>
+    </block>
+
+    <empty wx:else text="还没有条目，点下方「新建条目」开始" />
+  </view>
+
+  <!-- 底部操作 -->
+  <view class="actionbar">
+    <button class="btn" bindtap="onGoImport">📥 粘贴导入</button>
+    <button class="btn btn--primary" bindtap="onGoCreate">＋ 新建条目</button>
+  </view>
+
+  <!-- 隐私授权弹窗（剪贴板接口） -->
+  <privacy-dialog />
+</view>

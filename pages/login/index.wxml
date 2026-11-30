@@ -1,0 +1,51 @@
+<view class="login">
+  <view class="login__head">
+    <text class="login__logo">🗝️</text>
+    <text class="login__title">我的豆糕</text>
+    <text class="login__sub">密码保管箱 · 用车记账</text>
+  </view>
+
+  <view class="login__panel">
+    <button class="btn btn--primary btn--block" bindtap="onWxLogin" loading="{{submitting}}" disabled="{{submitting}}">
+      微信一键登录
+    </button>
+    <text class="login__tip">首次使用会自动创建账号</text>
+
+    <view class="divider"></view>
+
+    <view class="row-between login__toggle">
+      <text class="login__toggle-label">账号密码登录</text>
+      <text class="login__toggle-action" bindtap="onToggleMode">{{mode === 'wx' ? '展开 ▾' : '收起 ▴'}}</text>
+    </view>
+
+    <view wx:if="{{mode === 'pwd'}}">
+      <view class="field">
+        <text class="field__label">用户名</text>
+        <input class="input" value="{{username}}" bindinput="onUsernameInput" placeholder="请输入用户名" />
+      </view>
+      <view class="field">
+        <text class="field__label">密码</text>
+        <input class="input" password value="{{password}}" bindinput="onPasswordInput" placeholder="请输入密码" />
+      </view>
+      <button class="btn btn--block" bindtap="onPasswordLogin" loading="{{submitting}}" disabled="{{submitting}}">
+        登录
+      </button>
+
+      <view class="row gap-s mt-m">
+        <checkbox-group bindchange="onBindChange">
+          <label class="row gap-s">
+            <checkbox value="bind" checked="{{bindWechat}}" color="#1677ff" />
+            <text class="muted">同时绑定微信</text>
+          </label>
+        </checkbox-group>
+      </view>
+      <text class="field__hint">勾选后，这个微信号会和该账号关联，以后可直接微信登录。</text>
+    </view>
+
+    <text class="login__error" wx:if="{{error}}">{{error}}</text>
+  </view>
+
+  <view class="login__footer">
+    <text class="login__footer-text" bindtap="onGoRegister">注册新账号</text>
+  </view>
+</view>

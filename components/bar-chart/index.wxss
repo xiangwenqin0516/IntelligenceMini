@@ -1,0 +1,47 @@
+.chart {
+  width: 100%;
+}
+.chart__plot {
+  display: flex;
+  align-items: flex-end;
+  gap: 8rpx;
+  border-bottom: 1rpx solid #e5e6eb;
+  padding-bottom: 4rpx;
+}
+.chart__col {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+}
+.chart__val {
+  font-size: 18rpx;
+  color: rgba(0, 0, 0, 0.45);
+  margin-bottom: 6rpx;
+}
+.chart__bar {
+  width: 60%;
+  min-height: 4rpx;
+  background: linear-gradient(180deg, #69b1ff 0%, #1677ff 100%);
+  border-radius: 6rpx 6rpx 0 0;
+}
+.chart__axis {
+  display: flex;
+  gap: 8rpx;
+  margin-top: 10rpx;
+}
+.chart__axis-cell {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+.chart__label {
+  font-size: 18rpx;
+  color: rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}

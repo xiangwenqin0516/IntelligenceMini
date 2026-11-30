@@ -1,0 +1,71 @@
+<view class="page page--tabbar page--fixedbottom">
+  <view class="loading" wx:if="{{loading}}">加载中…</view>
+
+  <block wx:elif="{{vehicles.length}}">
+    <view class="veh" wx:for="{{vehicles}}" wx:key="id" data-id="{{item.id}}" bindtap="onOpenDetail" bindlongpress="onLongPress">
+      <view class="veh__icon">🚗</view>
+      <view class="grow">
+        <view class="row gap-s">
+          <text class="veh__name strong">{{item.name}}</text>
+          <text class="tag tag--blue" wx:if="{{item.plateNumber}}">{{item.plateNumber}}</text>
+        </view>
+        <view class="row gap-s mt-s">
+          <text class="tag">{{item.fuelTypeLabel}}</text>
+          <text class="muted" style="font-size:22rpx;">{{item.recordCount}} 条记录</text>
+          <text class="muted" style="font-size:22rpx;" wx:if="{{item.tankCapacityL}}">油箱 {{item.tankCapacityL}}L</text>
+        </view>
+      </view>
+      <text class="veh__arrow">›</text>
+    </view>
+  </block>
+
+  <empty wx:else text="还没有车辆，点下方「新建车辆」" />
+
+  <view class="card" style="margin-top:24rpx;">
+    <view class="menu" bindtap="onGoCategories">
+      <text class="menu__label">费用类别管理</text>
+      <text class="menu__arrow">›</text>
+    </view>
+  </view>
+
+  <view class="actionbar">
+    <button class="btn btn--primary btn--block" bindtap="onOpenCreate">＋ 新建车辆</button>
+  </view>
+
+  <!-- 新建 / 编辑车辆 -->
+  <view class="mask" wx:if="{{sheetVisible}}" catchtouchmove="noop">
+    <view class="sheet">
+      <view class="sheet__title">
+        <text>{{editing ? '编辑车辆' : '新建车辆'}}</text>
+        <text class="sheet__close" bindtap="onCloseSheet">✕</text>
+      </view>
+
+      <view class="field">
+        <text class="field__label">车辆名称<span class="req">*</span></text>
+        <input class="input" value="{{form.name}}" bindinput="onFormInput" data-field="name" placeholder="如：小明的小轿车" maxlength="50" />
+      </view>
+
+      <view class="field">
+        <text class="field__label">车牌号</text>
+        <input class="input" value="{{form.plateNumber}}" bindinput="onFormInput" data-field="plateNumber" placeholder="可选" maxlength="20" />
+      </view>
+
+      <view class="field">
+        <text class="field__label">能源类型<span class="req">*</span></text>
+        <picker mode="selector" range="{{fuelTypes}}" range-key="label" value="{{fuelIndex}}" bindchange="onFuelChange">
+          <view class="picker">
+            <text>{{fuelTypes[fuelIndex].label}}</text>
+            <text>▾</text>
+          </view>
+        </picker>
+      </view>
+
+      <view class="field">
+        <text class="field__label">油箱容量 (L)</text>
+        <input class="input" type="digit" value="{{form.tankCapacityL}}" bindinput="onFormInput" data-field="tankCapacityL" placeholder="可选" />
+      </view>
+
+      <button class="btn btn--primary btn--block" bindtap="onSubmit" loading="{{submitting}}" disabled="{{submitting}}">保存</button>
+    </view>
+  </view>
+</view>

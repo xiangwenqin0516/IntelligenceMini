@@ -1,0 +1,206 @@
+const api = require('../../utils/api')
+const fmt = require('../../utils/format')
+
+const LABEL_MAP = {
+  GASOLINE_92: '92# 汽油',
+  GASOLINE_95: '95# 汽油',
+  GASOLINE_98: '98# 汽油',
+  DIESEL: '柴油',
+  ELECTRIC: '电',
+  HYBRID: '混动',
+}
+
+Page({
+  data: {
+    id: null,
+    vehicle: null,
+    categories: [],
+    expenses: [],
+    stats: null,
+    statItems: [],
+    byCategory: [],
+    chartData: [],
+    monthlyDetail: [],
+    from: '',
+    to: '',
+    loading: false,
+  },
+
+  onLoad(options) {
+    const id = Number(options.id)
+    this.setData({ id })
+    this.load()
+  },
+
+  onShow() {
+    if (this.data.vehicle) this.load()
+  },
+
+  load() {
+    this.setData({ loading: true })
+    const vid = this.data.id
+    const from = this.data.from || undefined
+    const to = this.data.to || undefined
+
+    Promise.all([
+      api.vehicle.getVehicle(vid),
+      api.expense.listCategories(),
+      api.expense.listExpenses(vid),
+      api.expense.stats(vid, from, to),
+    ])
+      .then((res) => {
+        const vehicle = res[0]
+        const categories = res[1] || []
+        const expenses = res[2] || []
+        const stats = res[3]
+
+        const catMap = {}
+        categories.forEach((c) => {
+          catMap[c.code] = c
+        })
+
+        const unit = vehicle.fuelType === 'ELECTRIC' ? 'kWh/100km' : 'L/100km'
+
+        const list = expenses.map((r) => {
+          const c = catMap[r.categoryCode]
+          return {
+            id: r.id,
+            categoryCode: r.categoryCode,
+            categoryLabel: c ? (c.icon || '') + ' ' + c.name : r.categoryCode,
+            isSystem: c ? !!c.isSystem : false,
+            occurredAt: r.occurredAt,
+            amountText: fmt.money(r.amount),
+            odometerKm: r.odometerKm,
+            description: r.description || '',
+            notes: r.notes || '',
+            consumptionText:
+              r.fuelConsumptionLPer100km === null || r.fuelConsumptionLPer100km === undefined
+                ? ''
+                : fmt.num(r.fuelConsumptionLPer100km) + ' ' + unit,
+          }
+        })
+
+        // ---- 统计 ----
+        const statItems = stats
+          ? [
+              { label: '总花费', value: '¥ ' + fmt.money(stats.totalSpent), color: '#cf1322' },
+              { label: '总记录数', value: stats.totalCount + ' 条' },
+              { label: '总行驶公里', value: fmt.thousands(stats.totalDistanceKm) + ' km' },
+              {
+                label: '平均' + unit,
+                value:
+                  stats.avgConsumptionLPer100km === null ||
+                  stats.avgConsumptionLPer100km === undefined
+                    ? '—'
+                    : fmt.num(stats.avgConsumptionLPer100km),
+                color: '#1677ff',
+              },
+            ]
+          : []
+
+        const byCategory = []
+        if (stats && stats.byCategory) {
+          Object.keys(stats.byCategory).forEach((code) => {
+            const cat = stats.byCategory[code]
+            const c = catMap[code]
+            byCategory.push({
+              code,
+              name: c ? c.name : code,
+              count: cat.count,
+              spentText: fmt.money(cat.spent),
+            })
+          })
+        }
+
+        // 月度花费柱状图（用 totalSpent，避免 Web 端按类别总额推算每月的口径错误）
+        const trend = (stats && stats.monthlyTrend) || []
+        const chartData = trend.map((m) => ({
+          label: m.month.slice(2),
+          value: Number(m.totalSpent) || 0,
+          text: fmt.money(m.totalSpent),
+        }))
+
+        const monthlyDetail = trend.map((m) => {
+          const cats = []
+          const by = m.byCategory || {}
+          Object.keys(by).forEach((code) => {
+            if (!by[code]) return
+            const c = catMap[code]
+            cats.push({ code, name: c ? c.name : code, text: fmt.money(by[code]) })
+          })
+          return {
+            month: m.month,
+            totalSpentText: fmt.money(m.totalSpent),
+            cats,
+          }
+        })
+
+        this.setData({
+          loading: false,
+          vehicle: Object.assign({}, vehicle, {
+            fuelTypeLabel: LABEL_MAP[vehicle.fuelType] || vehicle.fuelType,
+          }),
+          categories,
+          expenses: list,
+          stats,
+          statItems,
+          byCategory,
+          chartData,
+          monthlyDetail,
+        })
+      })
+      .catch(() => this.setData({ loading: false }))
+  },
+
+  onFromChange(e) {
+    this.setData({ from: e.detail.value }, () => this.load())
+  },
+
+  onToChange(e) {
+    this.setData({ to: e.detail.value }, () => this.load())
+  },
+
+  onClearRange() {
+    this.setData({ from: '', to: '' }, () => this.load())
+  },
+
+  onAddRecord() {
+    wx.navigateTo({
+      url: '/pages/vehicle/record/index?vehicleId=' + this.data.id,
+    })
+  },
+
+  onEditRecord(e) {
+    wx.navigateTo({
+      url:
+        '/pages/vehicle/record/index?vehicleId=' +
+        this.data.id +
+        '&id=' +
+        e.currentTarget.dataset.id,
+    })
+  },
+
+  onDeleteRecord(e) {
+    const id = Number(e.currentTarget.dataset.id)
+    wx.showModal({
+      title: '删除此条记录？',
+      content: '此操作不可撤销。',
+      confirmText: '删除',
+      confirmColor: '#cf1322',
+      success: (res) => {
+        if (!res.confirm) return
+        api.expense
+          .deleteExpense(id)
+          .then(() => {
+            wx.showToast({ title: '已删除', icon: 'success' })
+            this.load()
+          })
+          .catch(() => {})
+      },
+    })
+  },
+
+  onGoList() {
+    wx.navigateBack()
+  },
+})
