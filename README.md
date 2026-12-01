@@ -55,37 +55,68 @@ app:
 > **已实测打通**：`POST /api/auth/wx-login` 用假 code 调用，微信官方返回 `invalid code`（errcode 40029）。
 > 这说明 AppID/Secret 正确、网络可达、`code2session` 代码无误——只差小程序里 `wx.login()` 给的真 code。
 
-### 4. 公网 HTTPS 隧道
+### 4. 公网 HTTPS 域名（你的部署方案：NAS + 花生壳）
+
+整体拓扑：
+
+```
+小程序  --HTTPS-->  花生壳公网域名  --内网穿透-->  NAS:8080 (后端容器)  -->  NAS MySQL
+```
+
+**① 把后端部署到 NAS**（NAS 上跑的是 Docker Compose，tomcat 镜像 + 挂载 jar）
+
+部署包已在本机组装好：`%TEMP%\treasure-deploy`（含 `app.jar`、`dist/`、
+`docker-compose.yml`、`.env`、`nginx.conf`）。把 `deploy-to-nas.ps1` 拿到你自己的
+终端里跑，它会 build → 同步到 `\\192.168.31.215\docker\treasure`：
+
+```powershell
+cd D:\Code\GitCode\Intelligence
+.\deploy\deploy-to-nas.ps1 -NasIp 192.168.31.215
+```
+
+然后在 NAS 上启动（SSH 或 UGOS 网页版 Docker → Compose）：
+
+```bash
+cd /volume1/docker/treasure
+docker compose up -d
+```
+
+> ⚠️ `deploy/.env` 必须带 `VAULT_MASTER_KEY`。缺了它，NAS 上**已有的保管箱密码会全部
+> 解不开**（compose 里已改成 `${VAULT_MASTER_KEY}` 插值，值从同目录 .env 读）。
+
+**② 在 NAS 上装花生壳客户端**，把公网域名转发到 `192.168.31.215:8080`。
+注意小程序只认 **HTTPS**，所以要：
+- 用花生壳提供的 HTTPS 内网穿透（客户端里绑定 SSL 证书），或
+- 自己在 NAS 上跑 nginx 监听 443 转发到 8080，花生壳只做 TCP 转发
+
+**③ 把固定域名填进小程序**（一条命令）：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\deploy\set-domain.ps1 -Domain "你的花生壳域名" -Check
+```
+
+脚本会改写 `config/index.js` 的 `API_BASE`、打印要填到公众平台的域名、并探测域名是否通。
+
+**④ 把该域名加到公众平台** → 开发管理 → 开发设置 → 服务器域名 → request 合法域名
+（只填主机名，不带协议/端口/路径）。
+
+**⑤ 重新出预览码**（设备要拿到新 bundle）：
+
+```powershell
+& "F:\Tencent\WeixinDevelop\微信web开发者工具\cli.bat" preview `
+  --project "D:\Code\GitCode\IntelligenceMini" --qr-format image `
+  --qr-output "D:\MiniMaxCodeWork\mini-preview-qr.png"
+```
+
+### 4.1 临时隧道（域名还没定时的替代方案）
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\deploy\tunnel.ps1
 ```
 
-脚本会自动挑一种可用方案：
-
-| 模式 | 依赖 | 域名形态 |
-| --- | --- | --- |
-| `serveo`（默认，免安装） | 系统自带 `ssh` | `https://xxx.serveousercontent.com` |
-| `cloudflared` | `cloudflared.exe` 放在 `deploy/` 或 PATH | `https://xxx.trycloudflare.com` |
-
-脚本会：检查后端是否活着 → 起隧道 → 抓取公网 URL → 自动改写 `config/index.js` 的 `API_BASE`
-→ 打印需要填到微信后台的域名。
-
-> ⚠️ **serveo 免费隧道约 1 小时会过期，域名会变**，变了要重新配一次 request 合法域名。
-> 想要固定域名，见下面第 5 条。
-
-### 5. 配置 request 合法域名（⚠️ 待办：等固定域名）
-
-微信公众平台 → **开发管理 → 开发设置 → 服务器域名 → request 合法域名**，
-填入公网域名（带 `https://`，不带端口、不带 `/api`）。
-
-**当前状态**：后台里填的是临时 serveo 域名，那个隧道已过期，所以**真机预览现在还连不上**。
-开发者工具模拟器（勾选「不校验合法域名」）不受影响。
-
-要真正跑通真机，需要一个固定域名，二选一：
-
-- **备案域名 + nginx 443 反代**（正式发布必须走这条）
-- **Cloudflare Named Tunnel / cpolar 固定域名**（临时但稳定，不用每次重配）
+支持两种模式：`serveo`（免安装，走系统 ssh）和 `cloudflared`（需下载 exe 到 `deploy/`）。
+**serveo 免费隧道约 1 小时过期，域名会变**，变了要同时更新 `config/index.js` 和
+公众平台的 request 合法域名。适合临时演示，不适合长期使用。
 
 ### 6. 账号打通（重要）
 
