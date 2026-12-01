@@ -48,6 +48,11 @@ Page({
   noop() {},
 
   // ---------- 导航 ----------
+  onRefreshProfile() {
+    this.refreshUser()
+    wx.showToast({ title: '已刷新', icon: 'none' })
+  },
+
   onGoUsers() {
     wx.navigateTo({ url: '/pages/admin/users/index' })
   },
