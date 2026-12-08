@@ -14,17 +14,27 @@
 
 ## 一、快速开始
 
+### 0. 当前状态（2026-12-09）
+
+| 项 | 状态 |
+| --- | --- |
+| 后端部署到 NAS（192.168.31.215） | ✅ 已上线，`8443`（nginx：前端 + `/api`）、`8888`（纯前端）、`8080`（后端）全通 |
+| 微信 AppID/Secret 生效 | ✅ `POST /api/auth/wx-login` 用假 code 调用返回 `1031 invalid code`（微信官方 errcode 40029），说明凭据、网络、`code2session` 全对，只差真 code |
+| 小程序 API_BASE | ✅ 指向 `http://192.168.31.215:8443/api`（开发者工具勾「不校验合法域名」即可联调） |
+| 全自动部署 | ✅ `Intelligence/deploy/nas-deploy.py`（UGOS OpenCLI，免 SSH） |
+| 公网 HTTPS | ⚠️ 花生壳给的是 `CN=*.oray.net` 证书，**与 `kkkkuma.uicp.top` 不匹配**，微信会拒；正式域名见「三、C」 |
+
 ### 1. 后端地址（`config/index.js`）
 
 ```js
 module.exports = {
-  API_BASE: 'https://<隧道域名>/api',   // 当前由 tunnel.ps1 自动改写
+  API_BASE: 'http://192.168.31.215:8443/api',   // NAS 内网直连（8443 = 前端 + /api）
   ...
 }
 ```
 
-- **开发者工具模拟器**：可以直接填局域网地址 `http://192.168.31.215:8080/api`
-  （配合「不校验合法域名」），不依赖隧道。
+- **开发者工具模拟器 / 真机调试（同一 WiFi）**：直接用上面的局域网地址，
+  勾选「详情 → 本地设置 → 不校验合法域名…」，不依赖隧道。
 - **真机预览 / 体验版**：必须是公网 HTTPS 地址，跑一次 `deploy/tunnel.ps1` 会自动改写这里
   （原文备份为 `config/index.js.bak`）。
 
@@ -55,6 +65,20 @@ app:
 > **已实测打通**：`POST /api/auth/wx-login` 用假 code 调用，微信官方返回 `invalid code`（errcode 40029）。
 > 这说明 AppID/Secret 正确、网络可达、`code2session` 代码无误——只差小程序里 `wx.login()` 给的真 code。
 
+> **NAS 上的特殊情况（已处理）**：`docker compose` 的 `environment` 只在**重建容器**时生效，
+> 而 UGOS 的 OpenCLI 只有 `Start/Stop/Restart`，**没有任何 create / compose up 方法**，
+> 所以活着的容器永远改不了环境变量。
+> 解法：`deploy/nas-deploy.py` 会把凭据以**兜底默认值**的形式打进 jar 里的
+> `BOOT-INF/classes/application.yml`：
+>
+> ```yaml
+> app-id: ${WX_APP_ID:wxe31ccd77b45ba881}     # 环境变量有值时依然优先
+> app-secret: ${WX_APP_SECRET:********}
+> ```
+>
+> 这样容器一旦以后被重建并注入了环境变量，行为不变；现在则能立刻生效。
+> **源码仓库里不含任何真实密钥**，密钥只存在于 `deploy/.env`（已 gitignore）和打包产物里。
+
 ### 4. 公网 HTTPS 域名（你的部署方案：NAS + 花生壳）
 
 整体拓扑：
@@ -68,29 +92,38 @@ nginx 同时监听 **8888**（局域网直连）和 **8443**（给内网穿透�
 
 **① 把后端部署到 NAS**（NAS 上跑的是 Docker Compose，tomcat 镜像 + 挂载 jar）
 
-部署包已在本机组装好：`%TEMP%\treasure-deploy`（含 `app.jar`、`dist/`、
-`docker-compose.yml`、`.env`、`nginx.conf`）。把 `deploy-to-nas.ps1` 拿到你自己的
-终端里跑，它会 build → 同步到 `\\192.168.31.215\docker\treasure`：
+**已全自动**：走 UGOS OpenCLI，不需要 SSH、不需要 shell 权限（该账号的 SSH 是 nologin）：
 
 ```powershell
 cd D:\Code\GitCode\Intelligence
-.\deploy\deploy-to-nas.ps1 -NasIp 192.168.31.215
+$env:UG_TOKEN = "<UGOS 开放平台访问令牌：文件管理 + Docker 权限>"
+py -3 .\deploy\nas-deploy.py
 ```
 
-然后在 NAS 上启动（SSH 或 UGOS 网页版 Docker → Compose）：
+脚本做这些事：
 
-```bash
-cd /volume1/docker/treasure
-docker compose up -d
-```
+1. 把 `deploy/nas-pkg/` 里的 `app.jar`、`dist/`、`docker-compose.yml`、`.env`、`nginx.conf`
+   分块上传到 `/volume1/docker/treasure/`（3 MiB/块，160 MB 的 jar 约 12 秒）
+2. 停后端容器 → 覆盖 jar → 起后端（jar 必须在容器停机时替换，否则 JVM 会读到半截文件）
+3. 重启前端容器（让它重新拷贝 `dist/` 到 nginx 站点目录）
+4. 自动打 `POST /api/auth/wx-login` 探针，确认微信凭据生效
 
 > ⚠️ `deploy/.env` 必须带 `VAULT_MASTER_KEY`。缺了它，NAS 上**已有的保管箱密码会全部
 > 解不开**（compose 里已改成 `${VAULT_MASTER_KEY}` 插值，值从同目录 .env 读）。
+>
+> ⚠️ `nas-pkg/` 已被 `.gitignore`（里面有真实 `.env` 和 160 MB 的 jar），它是**本地产物目录**，
+> 由 `deploy-to-nas.ps1` / `mvn package` 生成，不要提交。
 
 **② 在 NAS 上装花生壳客户端**，把公网域名转发到 `192.168.31.215:8443`。
-注意小程序只认 **HTTPS**，所以要：
-- 用花生壳提供的 HTTPS 内网穿透（客户端里绑定 SSL 证书），或
-- 自己在 NAS 上跑 nginx 监听 443 转发到 8080，花生壳只做 TCP 转发
+
+> ⚠️ **实测坑（2026-12-09）**：花生壳免费版给自定义域名签发的是 `CN=*.oray.net` 证书，
+> 与 `kkkkuma.uicp.top` **不匹配**。微信/iOS 会直接拒掉这个 TLS 连接，所以
+> `https://kkkkuma.uicp.top` 目前**不能**用作小程序 request 合法域名。
+>
+> 三条出路：
+> 1. **花生壳付费版 / 域名认证后**由花生壳签发 `kkkkuma.uicp.top` 自己的证书；
+> 2. **备案域名 + 国内云服务器**，443 装 Let's Encrypt 证书后反代回 NAS（正式路线，见「三、C」）；
+> 3. 临时演示用 `deploy/tunnel.ps1`（serveo，域名会变）或 `cloudflared`（`*.trycloudflare.com`，自带有效证书）。
 
 > 8443 就是 nginx 的监听端口，前端页面和 `/api/` 都在上面，所以穿透这一个端口就够了。
 > 8888 保留给局域网直连。
@@ -173,11 +206,20 @@ Intelligence/src/main/java/com/xwq/intelligence/
 
 ## 三、三种联调方式
 
-### A. 本地开发（开发者工具模拟器，最快）
+### A. 现在就能跑：NAS 内网直连（模拟器 / 真机调试）
 
-- `config/index.js` 填局域网地址，如 `http://192.168.31.215:8080/api`
-- 开发者工具勾选「不校验合法域名」
-- ⚠️ **模拟器可以，真机不行**——真机访问不了局域网 IP
+后端已经在 NAS 上跑着，`config/index.js` 现在就是：
+
+```js
+API_BASE: 'http://192.168.31.215:8443/api',
+```
+
+1. 微信开发者工具导入 `D:\Code\GitCode\IntelligenceMini`
+2. 勾选「详情 → 本地设置 → **不校验合法域名、web-view、TLS 版本以及 HTTPS 证书**」
+3. 编译 → 登录页点「微信一键登录」
+
+> 手机和电脑在同一 WiFi 下，用「真机调试」也能直接连 `192.168.31.215:8443`（同样依赖上面那个勾选）。
+> 走的是 `8443` 一个端口，前端和 `/api/` 都在上面。
 
 ### B. 真机预览（内网穿透临时方案）
 
@@ -189,8 +231,8 @@ powershell -ExecutionPolicy Bypass -File .\deploy\tunnel.ps1
 
 它会：
 
-1. 启动 `cloudflared tunnel --url http://localhost:8080`
-2. 抓取生成的 `https://xxx.trycloudflare.com`
+1. 启动隧道（`-Mode serveo` 走系统 ssh / `-Mode cloudflared` 走本地 exe）
+2. 抓取生成的 `https://xxx.serveousercontent.com` 或 `https://xxx.trycloudflare.com`
 3. 自动改写 `config/index.js` 的 `API_BASE`（原文件备份为 `.bak`）
 4. 打印需要填到微信后台的域名
 
@@ -201,12 +243,18 @@ xxx.trycloudflare.com
 ```
 
 > ⚠️ 只填域名，**不带** `https://`、不带端口、不带 `/api`。
-> ⚠️ quick tunnel 的域名**每次重启都会变**，变了要重新配一次。要固定域名请用 Cloudflare Named Tunnel 或 cpolar。
-> ⚠️ cloudflared.exe 需自行下载后放到 PATH 或 `deploy/` 目录下。
+> ⚠️ quick tunnel / serveo 的域名**每次重启都会变**，变了要重新配一次。
+> ⚠️ 隧道要转发到 NAS 上的 nginx，所以是 `-R 80:192.168.31.215:8443`（**不能带协议头**）。
+> ⚠️ 改完 `API_BASE` 后要**重新出预览码**（设备要拿到新 bundle）。
 
 ### C. 正式发布
 
-必须换成**已 ICP 备案**的域名，nginx 配 443 反代到后端，再配到 request 合法域名。
+必须换成**已 ICP 备案**的域名 + **域名匹配**的 TLS 证书：
+
+1. 备案域名解析到一台公网服务器（或用 Cloudflare Tunnel）
+2. 服务器上跑 nginx/Caddy，443 装 Let's Encrypt 证书，反代到 `192.168.31.215:8443`
+3. 微信公众平台 → 服务器域名 → request 合法域名填该域名
+4. `deploy\set-domain.ps1 -Domain "<域名>" -Check` 把 `API_BASE` 切过去
 
 ---
 

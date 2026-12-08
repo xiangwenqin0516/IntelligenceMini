@@ -1,14 +1,19 @@
 <#
     Tunnel helper for mini program development.
 
-    Starts a public HTTPS tunnel that points to the local Spring Boot backend
-    (http://localhost:8080), then rewrites config/index.js API_BASE with the
-    generated https URL.
+    Starts a public HTTPS tunnel that points to the backend and then rewrites
+    config/index.js API_BASE with the generated https URL.
+
+    The backend now runs on the NAS (192.168.31.215). Its nginx listens on 8443
+    and serves both the SPA and /api/, so the default target is that address.
+    Pass -LocalUrl to point somewhere else (for example a local Spring Boot
+    instance on http://localhost:8080).
 
     Usage:
         powershell -ExecutionPolicy Bypass -File .\deploy\tunnel.ps1
         powershell -ExecutionPolicy Bypass -File .\deploy\tunnel.ps1 -Mode serveo
         powershell -ExecutionPolicy Bypass -File .\deploy\tunnel.ps1 -Mode cloudflared
+        powershell -ExecutionPolicy Bypass -File .\deploy\tunnel.ps1 -LocalUrl http://localhost:8080
 
     Modes:
         cloudflared  needs cloudflared.exe (next to this script, or on PATH)
@@ -25,7 +30,7 @@
 #>
 
 param(
-    [string]$LocalUrl = 'http://localhost:8080',
+    [string]$LocalUrl = 'http://192.168.31.215:8443',
     [ValidateSet('auto', 'cloudflared', 'serveo')]
     [string]$Mode = 'auto',
     [switch]$NoWrite
@@ -69,8 +74,8 @@ try {
     if ($resp) {
         Write-Info "backend answered HTTP $([int]$resp.StatusCode) - looks alive."
     } else {
-        Write-Warn "cannot reach $LocalUrl - start the backend first:"
-        Write-Host "        .\mvnw.cmd spring-boot:run"
+        Write-Warn "cannot reach $LocalUrl - check that the NAS backend is up (or start it locally):"
+        Write-Host "        py -3 D:\Code\GitCode\Intelligence\deploy\nas-deploy.py"
     }
 }
 
@@ -100,7 +105,7 @@ if ($Mode -eq 'cloudflared') {
         exit 1
     }
     Write-Info "starting serveo tunnel via ssh to $LocalUrl ..."
-    # serveo 的 -R 目标不能带协议头，必须是 host:port
+    # serveo -R target must be host:port, no scheme prefix
     $forwardTarget = $LocalUrl -replace '^https?://', ''
     $proc = Start-Process -FilePath $sshPath `
         -ArgumentList @('-o', 'StrictHostKeyChecking=no', '-o', 'UserKnownHostsFile=NUL',
