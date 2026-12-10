@@ -22,7 +22,7 @@
 | 微信 AppID/Secret 生效 | ✅ `POST /api/auth/wx-login` 用假 code 调用返回 `1031 invalid code`（微信官方 errcode 40029），说明凭据、网络、`code2session` 全对，只差真 code |
 | 小程序 API_BASE | ✅ 指向 `http://192.168.31.215:8443/api`（开发者工具勾「不校验合法域名」即可联调） |
 | 全自动部署 | ✅ `Intelligence/deploy/nas-deploy.py`（UGOS OpenCLI，免 SSH） |
-| 公网 HTTPS | ⚠️ 花生壳给的是 `CN=*.oray.net` 证书，**与 `kkkkuma.uicp.top` 不匹配**，微信会拒；正式域名见「三、C」 |
+| 公网 HTTPS | ✅ **花生壳默认穿透域名 `ia1md403007.vicp.fun` 的证书是 `CN=*.vicp.fun`（DigiCert，2027-05-08 到期），域名匹配且受信任，可直接用作 request 合法域名** |
 
 ### 1. 后端地址（`config/index.js`）
 
@@ -116,14 +116,15 @@ py -3 .\deploy\nas-deploy.py
 
 **② 在 NAS 上装花生壳客户端**，把公网域名转发到 `192.168.31.215:8443`。
 
-> ⚠️ **实测坑（2026-12-09）**：花生壳免费版给自定义域名签发的是 `CN=*.oray.net` 证书，
-> 与 `kkkkuma.uicp.top` **不匹配**。微信/iOS 会直接拒掉这个 TLS 连接，所以
-> `https://kkkkuma.uicp.top` 目前**不能**用作小程序 request 合法域名。
+> ✅ **可用的公网域名（2026-12-09 实测）**：花生壳的**默认穿透域名**
+> `https://ia1md403007.vicp.fun` 的证书是 `CN=*.vicp.fun`（DigiCert RapidSSL，2027-05-08 到期），
+> **与域名匹配且受信任**，微信/iOS 都认。实测：SPA 首页 200、`/api/auth/wx-login` 正常打到后端。
+> → 它可以直接填进公众平台的 **request 合法域名**（只填 `ia1md403007.vicp.fun`）。
 >
-> 三条出路：
-> 1. **花生壳付费版 / 域名认证后**由花生壳签发 `kkkkuma.uicp.top` 自己的证书；
-> 2. **备案域名 + 国内云服务器**，443 装 Let's Encrypt 证书后反代回 NAS（正式路线，见「三、C」）；
-> 3. 临时演示用 `deploy/tunnel.ps1`（serveo，域名会变）或 `cloudflared`（`*.trycloudflare.com`，自带有效证书）。
+> ⚠️ **不要用自定义域名**：花生壳给自定义域名（如 `*.uicp.top`）签发的是 `CN=*.oray.net` 证书，
+> **与域名不匹配**，微信/iOS 会直接拒掉这个 TLS 连接。
+>
+> ⚠️ 免费穿透域名会变（重建映射就换），变了要同步改 `config/index.js` 和公众平台的合法域名。
 
 > 8443 就是 nginx 的监听端口，前端页面和 `/api/` 都在上面，所以穿透这一个端口就够了。
 > 8888 保留给局域网直连。
@@ -220,6 +221,15 @@ API_BASE: 'http://192.168.31.215:8443/api',
 
 > 手机和电脑在同一 WiFi 下，用「真机调试」也能直接连 `192.168.31.215:8443`（同样依赖上面那个勾选）。
 > 走的是 `8443` 一个端口，前端和 `/api/` 都在上面。
+
+**想用真机预览（不依赖内网、不依赖勾选）**，就切到花生壳的公网域名（证书有效）：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\deploy\set-domain.ps1 -Domain "ia1md403007.vicp.fun" -Check
+```
+
+然后在公众平台 → 服务器域名 → request 合法域名填 `ia1md403007.vicp.fun`（只填域名），
+重新出预览码即可。
 
 ### B. 真机预览（内网穿透临时方案）
 
