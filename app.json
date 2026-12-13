@@ -47,6 +47,12 @@
         "selectedIconPath": "images/vehicle-active.png"
       },
       {
+        "pagePath": "pages/ledger/index/index",
+        "text": "记账本",
+        "iconPath": "images/ledger.png",
+        "selectedIconPath": "images/ledger-active.png"
+      },
+      {
         "pagePath": "pages/mine/index",
         "text": "我的",
         "iconPath": "images/mine.png",

@@ -21,7 +21,7 @@
 
   <view class="empty" wx:else>
     <text class="empty__icon">📭</text>
-    <text class="empty__text">还没有车辆，点下方「新建车辆」</text>
+    <text class="empty__text">还没有车辆，先加一辆再开始记一笔</text>
   </view>
 
   <view class="card" style="margin-top:24rpx;">
@@ -31,8 +31,19 @@
     </view>
   </view>
 
+  <!-- 底部操作条：记一笔是高频操作（主），新增车辆是低频操作（次） -->
   <view class="actionbar">
-    <button class="btn btn--primary btn--block" bindtap="onOpenCreate"><text class="btn__icon">＋</text><text>新建车辆</text></button>
+    <block wx:if="{{vehicles.length}}">
+      <button class="btn btn--primary btn--main" bindtap="onAddRecord">
+        <text class="btn__icon">＋</text><text>记一笔</text>
+      </button>
+      <button class="btn btn--minor" bindtap="onOpenCreate">
+        <text class="btn__icon">＋</text><text>新车</text>
+      </button>
+    </block>
+    <button wx:else class="btn btn--primary btn--block" bindtap="onOpenCreate">
+      <text class="btn__icon">＋</text><text>添加第一辆车</text>
+    </button>
   </view>
 
   <!-- 新建 / 编辑车辆 -->

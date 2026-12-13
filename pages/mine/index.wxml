@@ -28,31 +28,6 @@
     </view>
   </view>
 
-  <!-- 记账本 -->
-  <view class="card">
-    <view class="card__title card__title--sm">记账本</view>
-    <view class="menu" bindtap="onGoLedger">
-      <text class="menu__label">账本首页</text>
-      <text class="menu__arrow">›</text>
-    </view>
-    <view class="menu" bindtap="onGoLedgerStats">
-      <text class="menu__label">记账统计</text>
-      <text class="menu__arrow">›</text>
-    </view>
-    <view class="menu" bindtap="onGoLedgerBudgets">
-      <text class="menu__label">预算管理</text>
-      <text class="menu__arrow">›</text>
-    </view>
-    <view class="menu" bindtap="onGoLedgerAccounts">
-      <text class="menu__label">账户管理</text>
-      <text class="menu__arrow">›</text>
-    </view>
-    <view class="menu" bindtap="onGoLedgerCategories">
-      <text class="menu__label">类别管理</text>
-      <text class="menu__arrow">›</text>
-    </view>
-  </view>
-
   <!-- 管理后台 -->
   <view class="card" wx:if="{{isAdmin}}">
     <view class="card__title card__title--sm">管理</view>

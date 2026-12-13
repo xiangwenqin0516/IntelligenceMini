@@ -65,6 +65,31 @@ Page({
     wx.navigateTo({ url: '/pages/vehicle/categories/index' })
   },
 
+  /**
+   * 高频操作：记一笔（油耗 / 车辆费用）。
+   * 只有一辆车时直接进表单，多辆时先让用户选车。
+   */
+  onAddRecord() {
+    const list = this.data.vehicles
+    if (!list.length) {
+      return wx.showToast({ title: '先添加一辆车，再开始记一笔', icon: 'none' })
+    }
+    if (list.length === 1) {
+      return this.goRecord(list[0].id)
+    }
+    wx.showActionSheet({
+      itemList: list.map((v) => (v.plateNumber ? v.name + ' · ' + v.plateNumber : v.name)),
+      success: (res) => {
+        const v = list[res.tapIndex]
+        if (v) this.goRecord(v.id)
+      },
+    })
+  },
+
+  goRecord(vehicleId) {
+    wx.navigateTo({ url: '/pages/vehicle/record/index?vehicleId=' + vehicleId })
+  },
+
   onOpenCreate() {
     this.setData({
       sheetVisible: true,

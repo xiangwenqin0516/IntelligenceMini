@@ -153,6 +153,9 @@ view, text, button, input, textarea, picker, scroll-view {
   z-index: 20;
 }
 .actionbar .btn { flex: 1; }
+/* 主次操作：主操作（记一笔）占更多空间，次操作（新增车辆）收窄 */
+.actionbar .btn--main { flex: 2; }
+.actionbar .btn--minor { flex: 1; }
 
 /* ---------- 表单 ---------- */
 .field { margin-bottom: 24rpx; }
