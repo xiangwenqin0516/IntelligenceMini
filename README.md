@@ -20,7 +20,7 @@
 | --- | --- |
 | 后端部署到 NAS（192.168.31.215） | ✅ 已上线，`8443`（nginx：前端 + `/api`）、`8888`（纯前端）、`8080`（后端）全通 |
 | 微信 AppID/Secret 生效 | ✅ `POST /api/auth/wx-login` 用假 code 调用返回 `1031 invalid code`（微信官方 errcode 40029），说明凭据、网络、`code2session` 全对，只差真 code |
-| 小程序 API_BASE | ✅ 指向 `http://192.168.31.215:8443/api`（开发者工具勾「不校验合法域名」即可联调） |
+| 小程序 API_BASE | ✅ 指向 `https://ia1md403007.vicp.fun/api`（公网 HTTPS，证书有效；真机在外网也能用） |
 | 全自动部署 | ✅ `Intelligence/deploy/nas-deploy.py`（UGOS OpenCLI，免 SSH） |
 | 公网 HTTPS | ✅ **花生壳默认穿透域名 `ia1md403007.vicp.fun` 的证书是 `CN=*.vicp.fun`（DigiCert，2027-05-08 到期），域名匹配且受信任，可直接用作 request 合法域名** |
 
@@ -28,15 +28,16 @@
 
 ```js
 module.exports = {
-  API_BASE: 'http://192.168.31.215:8443/api',   // NAS 内网直连（8443 = 前端 + /api）
+  API_BASE: 'https://ia1md403007.vicp.fun/api',   // 花生壳公网域名（证书有效）
   ...
 }
 ```
 
-- **开发者工具模拟器 / 真机调试（同一 WiFi）**：直接用上面的局域网地址，
-  勾选「详情 → 本地设置 → 不校验合法域名…」，不依赖隧道。
-- **真机预览 / 体验版**：必须是公网 HTTPS 地址，跑一次 `deploy/tunnel.ps1` 会自动改写这里
-  （原文备份为 `config/index.js.bak`）。
+- **真机预览 / 体验版 / 正式发布**：直接用上面的公网 HTTPS 地址（前提是公众平台的
+  request 合法域名里已经填了 `ia1md403007.vicp.fun`）。
+- **开发者工具模拟器**：也可以勾选「详情 → 本地设置 → 不校验合法域名…」后填局域网地址
+  `http://192.168.31.215:8443/api`，不依赖隧道。
+- 换域名用一条命令：`deploy\set-domain.ps1 -Domain "<域名>" -Check`（会自动改写本文件并探测）。
 
 ### 2. 导入项目
 
@@ -207,29 +208,35 @@ Intelligence/src/main/java/com/xwq/intelligence/
 
 ## 三、三种联调方式
 
-### A. 现在就能跑：NAS 内网直连（模拟器 / 真机调试）
+### A. 现在就能跑：公网 HTTPS（真机在外网也行）
 
-后端已经在 NAS 上跑着，`config/index.js` 现在就是：
+`config/index.js` 现在是：
+
+```js
+API_BASE: 'https://ia1md403007.vicp.fun/api',
+```
+
+1. **公众平台 → 开发管理 → 开发设置 → 服务器域名 → request 合法域名** 填：
+   ```
+   ia1md403007.vicp.fun
+   ```
+   （只填域名，**不带** `https://`、不带端口、不带 `/api`）
+2. 微信开发者工具导入 `D:\Code\GitCode\IntelligenceMini`
+3. 编译 → 登录页点「微信一键登录」
+
+> 配好合法域名后，开发者工具里可以**不勾**「不校验合法域名」，测的就是真实链路。
+
+### A'. 或者：NAS 内网直连（模拟器 / 同一 WiFi 的真机调试）
+
+后端在 NAS 上，nginx 同时监听 8888（纯前端）和 8443（前端 + `/api` 反代），
+所以走 8443 一个端口就够：
 
 ```js
 API_BASE: 'http://192.168.31.215:8443/api',
 ```
 
-1. 微信开发者工具导入 `D:\Code\GitCode\IntelligenceMini`
-2. 勾选「详情 → 本地设置 → **不校验合法域名、web-view、TLS 版本以及 HTTPS 证书**」
-3. 编译 → 登录页点「微信一键登录」
-
-> 手机和电脑在同一 WiFi 下，用「真机调试」也能直接连 `192.168.31.215:8443`（同样依赖上面那个勾选）。
-> 走的是 `8443` 一个端口，前端和 `/api/` 都在上面。
-
-**想用真机预览（不依赖内网、不依赖勾选）**，就切到花生壳的公网域名（证书有效）：
-
-```powershell
-powershell -ExecutionPolicy Bypass -File .\deploy\set-domain.ps1 -Domain "ia1md403007.vicp.fun" -Check
-```
-
-然后在公众平台 → 服务器域名 → request 合法域名填 `ia1md403007.vicp.fun`（只填域名），
-重新出预览码即可。
+需要在开发者工具里勾选「详情 → 本地设置 → 不校验合法域名、web-view、TLS 版本以及 HTTPS 证书」。
+切回内网：`deploy\set-domain.ps1` 只能切公网域名，内网地址直接改 `config/index.js` 即可。
 
 ### B. 真机预览（内网穿透临时方案）
 
