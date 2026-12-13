@@ -1,0 +1,114 @@
+<view class="page page--fixedbottom">
+  <!-- 月份切换 -->
+  <view class="lg-month">
+    <view class="lg-month__nav" bindtap="onPrevMonth"><text class="lg-month__arrow">‹</text></view>
+    <view class="lg-month__label" bindtap="onThisMonth">{{monthLabel}}</view>
+    <view class="lg-month__nav" bindtap="onNextMonth"><text class="lg-month__arrow">›</text></view>
+  </view>
+
+  <!-- 收支汇总 -->
+  <view class="card lg-summary">
+    <view class="lg-summary__col">
+      <text class="lg-summary__label">本月支出</text>
+      <text class="lg-summary__value lg-amt--out">¥ {{summary.expense}}</text>
+    </view>
+    <view class="lg-summary__col lg-summary__col--right">
+      <text class="lg-summary__label">本月收入</text>
+      <text class="lg-summary__value lg-amt--in">¥ {{summary.income}}</text>
+    </view>
+    <view class="divider"></view>
+    <view class="row-between">
+      <text class="muted">结余</text>
+      <text class="strong lg-summary__balance">¥ {{summary.balance}}</text>
+    </view>
+  </view>
+
+  <!-- 账户余额 -->
+  <view class="card">
+    <view class="card__title card__title--sm">
+      <text>账户余额</text>
+      <text class="muted">合计 ¥ {{totalBalance}}</text>
+    </view>
+    <scroll-view class="lg-accounts" scroll-x enable-flex>
+      <view class="lg-acc" wx:for="{{accounts}}" wx:key="id">
+        <text class="lg-acc__icon">{{item.icon || '•'}}</text>
+        <text class="lg-acc__name">{{item.name}}</text>
+        <text class="lg-acc__balance {{item.negative ? 'lg-amt--out' : ''}}">¥ {{item.balanceText}}</text>
+      </view>
+    </scroll-view>
+    <view class="row gap-m mt-m">
+      <text class="item__link" bindtap="onGoAccounts">管理账户 ›</text>
+      <text class="item__link" bindtap="onGoCategories">管理类别 ›</text>
+    </view>
+  </view>
+
+  <!-- 预算进度 -->
+  <view class="card" wx:if="{{budgets.length}}">
+    <view class="card__title card__title--sm">
+      <text>本月预算</text>
+      <text class="item__link" bindtap="onGoBudgets">全部 ›</text>
+    </view>
+    <view class="lg-budget" wx:for="{{budgets}}" wx:key="id">
+      <view class="row-between">
+        <text class="lg-budget__label">{{item.label}}</text>
+        <text class="muted">{{item.statusText}}</text>
+      </view>
+      <view class="lg-budget__bar">
+        <view class="lg-budget__fill {{item.statusClass}}" style="width:{{item.percent}}%;"></view>
+      </view>
+      <view class="row-between mt-s">
+        <text class="muted">已用 ¥ {{item.usedText}}</text>
+        <text class="muted">预算 ¥ {{item.amountText}} · {{item.periodText}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 流水筛选 -->
+  <view class="row-between mb-m">
+    <text class="card__title card__title--sm" style="margin-bottom:0;">收支明细</text>
+    <text class="item__link" bindtap="onGoStats">统计 ›</text>
+  </view>
+
+  <scroll-view class="lg-filters" scroll-x enable-flex>
+    <view class="chip {{filter === item.value ? 'chip--active' : ''}}" wx:for="{{filters}}" wx:key="value"
+      data-value="{{item.value}}" bindtap="onFilter">{{item.label}}</view>
+  </scroll-view>
+
+  <view class="loading" wx:if="{{loading}}">加载中…</view>
+
+  <block wx:elif="{{groups.length}}">
+    <view class="lg-day" wx:for="{{groups}}" wx:key="date">
+      <view class="row-between lg-day__head">
+        <view class="row gap-s">
+          <text class="lg-day__label">{{item.label}}</text>
+          <text class="muted">{{item.week}}</text>
+        </view>
+        <view class="row gap-m">
+          <text class="muted lg-amt--out" wx:if="{{item.expenseText}}">-{{item.expenseText}}</text>
+          <text class="muted lg-amt--in" wx:if="{{item.incomeText}}">+{{item.incomeText}}</text>
+        </view>
+      </view>
+
+      <view class="lg-entry" wx:for="{{item.items}}" wx:for-item="e" wx:key="id"
+        data-id="{{e.id}}" bindtap="onEntryTap">
+        <text class="lg-entry__icon">{{e.icon}}</text>
+        <view class="grow">
+          <text class="lg-entry__title">{{e.title}}</text>
+          <text class="lg-entry__sub" wx:if="{{e.sub}}">{{e.sub}}</text>
+        </view>
+        <text class="lg-entry__amount {{e.amountClass}}">{{e.amountText}}</text>
+      </view>
+    </view>
+  </block>
+
+  <view class="empty" wx:else>
+    <text class="empty__icon">🧾</text>
+    <text class="empty__text">这个月还没有记账</text>
+  </view>
+
+  <view class="actionbar">
+    <button class="btn btn--primary btn--block" bindtap="onAddEntry">
+      <text class="btn__icon">＋</text><text>记一笔</text>
+    </button>
+  </view>
+</view>

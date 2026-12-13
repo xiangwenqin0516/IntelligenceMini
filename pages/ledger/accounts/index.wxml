@@ -1,0 +1,93 @@
+<view class="page page--fixedbottom">
+  <view class="loading" wx:if="{{loading}}">加载中…</view>
+
+  <block wx:elif="{{accounts.length}}">
+    <view class="lg-acct" wx:for="{{accounts}}" wx:key="id">
+      <text class="lg-acct__icon">{{item.icon || '•'}}</text>
+      <view class="grow">
+        <view class="row gap-s">
+          <text class="strong lg-acct__name">{{item.name}}</text>
+          <text class="tag" wx:if="{{item.isArchived}}">已归档</text>
+        </view>
+        <view class="row gap-s mt-s">
+          <text class="muted">{{item.typeLabel}}</text>
+          <text class="muted">期初 ¥ {{item.initialText}}</text>
+          <text class="muted">{{item.entryCount}} 笔</text>
+        </view>
+      </view>
+      <view class="col gap-s lg-acct__ops">
+        <text class="strong lg-acct__balance {{item.negative ? 'lg-amt--out' : ''}}">¥ {{item.balanceText}}</text>
+        <view class="row gap-s">
+          <text class="item__link" data-id="{{item.id}}" bindtap="onEdit">编辑</text>
+          <text class="item__link" data-id="{{item.id}}" bindtap="onArchive">{{item.isArchived ? '恢复' : '归档'}}</text>
+          <text class="item__link item__link--danger" data-id="{{item.id}}" bindtap="onDelete">删除</text>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <view class="empty" wx:else>
+    <text class="empty__icon">💳</text>
+    <text class="empty__text">还没有账户</text>
+  </view>
+
+  <view class="actionbar">
+    <button class="btn btn--primary btn--block" bindtap="onOpenCreate">
+      <text class="btn__icon">＋</text><text>新建账户</text>
+    </button>
+  </view>
+
+  <!-- 新建 / 编辑 -->
+  <view class="mask" wx:if="{{sheetVisible}}" catchtouchmove="noop">
+    <view class="sheet">
+      <view class="sheet__title">
+        <text>{{editing ? '编辑账户：' + editing.name : '新建账户'}}</text>
+        <text class="sheet__close" bindtap="onCloseSheet">✕</text>
+      </view>
+
+      <view class="field">
+        <text class="field__label">账户名称<span class="req">*</span></text>
+        <input class="input" value="{{form.name}}" bindinput="onFormInput" data-field="name"
+          placeholder="如：招行储蓄卡" maxlength="50" />
+      </view>
+
+      <view class="field">
+        <text class="field__label">账户类型<span class="req">*</span></text>
+        <picker mode="selector" range="{{types}}" range-key="label" value="{{form.typeIndex}}" bindchange="onType">
+          <view class="picker"><text>{{types[form.typeIndex].label}}</text><text>▾</text></view>
+        </picker>
+      </view>
+
+      <view class="field">
+        <text class="field__label">图标</text>
+        <input class="input" value="{{form.icon}}" bindinput="onFormInput" data-field="icon"
+          placeholder="emoji，如 💳（可选）" maxlength="20" />
+      </view>
+
+      <view class="field">
+        <text class="field__label">期初余额</text>
+        <input class="input" type="digit" value="{{form.initialBalance}}" bindinput="onFormInput"
+          data-field="initialBalance" placeholder="记账之前的余额，如 1200.50" />
+        <text class="field__hint">当前余额 = 期初余额 + 全部流水累计，不用手动维护</text>
+      </view>
+
+      <view class="field">
+        <text class="field__label">信用额度</text>
+        <input class="input" type="digit" value="{{form.creditLimit}}" bindinput="onFormInput"
+          data-field="creditLimit" placeholder="信用卡额度，选填" />
+      </view>
+
+      <view class="field">
+        <view class="row-between">
+          <text class="field__label" style="margin-bottom:0;">归档</text>
+          <switch checked="{{form.isArchived}}" bindchange="onArchived" color="#1677ff" style="transform:scale(0.8);" />
+        </view>
+        <text class="field__hint">归档后不能在上面记账，但历史流水和余额仍然保留</text>
+      </view>
+
+      <button class="btn btn--primary btn--block" bindtap="onSubmit" loading="{{submitting}}" disabled="{{submitting}}">
+        保存
+      </button>
+    </view>
+  </view>
+</view>

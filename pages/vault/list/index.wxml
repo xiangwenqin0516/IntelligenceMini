@@ -26,11 +26,11 @@
         placeholder="搜索用户名 / 备注"
       />
     </view>
-    <button class="btn btn--sm" bindtap="onSearch">搜索</button>
+    <button class="btn btn--sm" style="flex: 0 0 auto; width: auto;" bindtap="onSearch">搜索</button>
   </view>
 
   <!-- 显示所有密码 -->
-  <view class="row gap-s mt-s" style="justify-content:flex-end;">
+  <view class="row gap-m mt-s" style="justify-content:flex-end;">
     <text class="muted">显示所有密码</text>
     <switch checked="{{showAll}}" bindchange="onToggleShowAll" color="#1677ff" style="transform:scale(0.8);" />
   </view>
@@ -56,9 +56,7 @@
 
         <view class="item__row">
           <text class="item__label">密码</text>
-          <text class="item__value mono grow {{item.revealed ? '' : 'item__value--masked'}}">
-            {{item.revealed ? item.plainPassword : '••••••'}}
-          </text>
+          <text class="item__value mono grow ellipsis {{item.revealed ? '' : 'item__value--masked'}}">{{item.revealed ? item.plainPassword : '••••••'}}</text>
           <text class="item__icon-btn" data-id="{{item.id}}" bindtap="onToggleReveal">{{item.revealed ? '隐藏' : '显示'}}</text>
           <text class="item__icon-btn" data-id="{{item.id}}" bindtap="onCopyPassword">复制</text>
         </view>
@@ -81,15 +79,36 @@
       </view>
     </block>
 
-    <empty wx:else text="还没有条目，点下方「新建条目」开始" />
+    <view class="empty" wx:else>
+      <text class="empty__icon">📭</text>
+      <text class="empty__text">还没有条目，点下方「新建条目」开始</text>
+    </view>
   </view>
 
   <!-- 底部操作 -->
   <view class="actionbar">
-    <button class="btn" bindtap="onGoImport">📥 粘贴导入</button>
-    <button class="btn btn--primary" bindtap="onGoCreate">＋ 新建条目</button>
+    <button class="btn" bindtap="onGoImport"><text class="btn__icon">📥</text><text>粘贴导入</text></button>
+    <button class="btn btn--primary" bindtap="onGoCreate"><text class="btn__icon">＋</text><text>新建条目</text></button>
   </view>
 
   <!-- 隐私授权弹窗（剪贴板接口） -->
-  <privacy-dialog />
+  <view class="pmask" wx:if="{{privacyVisible}}" catchtouchmove="noop">
+    <view class="pdialog">
+      <view class="pdialog__title">需要使用剪贴板</view>
+      <view class="pdialog__body">
+        「百宝箱」用剪贴板来复制你保存的密码、用户名和网址。
+        复制的内容只写入你手机的系统剪贴板，不会上传到服务器，也不会被本小程序读取。
+      </view>
+      <view class="pdialog__link" bindtap="onOpenContract">查看《用户隐私保护指引》</view>
+      <view class="pdialog__ops">
+        <button class="btn" bindtap="onPrivacyDisagree">暂不使用</button>
+        <button
+          id="agree-btn"
+          class="btn btn--primary"
+          open-type="agreePrivacyAuthorization"
+          bindagreeprivacyauthorization="onPrivacyAgree"
+        >同意并继续</button>
+      </view>
+    </view>
+  </view>
 </view>

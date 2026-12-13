@@ -38,7 +38,8 @@ const vault = {
   deleteItem: (id) => http.del('/vault/items/' + id),
 
   // 粘贴导入
-  parseTextImport: (text, source) => http.post('/vault/import/text', { text, source }),
+  // silent: 失败原因统一由页面用错误框展示（模型报错信息可能很长，toast 放不下）
+  parseTextImport: (text, source) => http.post('/vault/import/text', { text, source }, { silent: true }),
   commitImport: (items) => http.post('/vault/import/commit', { items }),
 }
 
@@ -76,6 +77,40 @@ const expense = {
     http.get('/vehicles/' + vehicleId + '/expense-stats', { from, to }),
 }
 
+// ====================== 记账本 ======================
+// 与后端 ledger 模块一一对应；数据完全独立于保管箱 / 用车
+const ledger = {
+  // 账户
+  listAccounts: () => http.get('/ledger/accounts'),
+  getAccount: (id) => http.get('/ledger/accounts/' + id),
+  accountBalance: (id, asOf) => http.get('/ledger/accounts/' + id + '/balance', { asOf }),
+  createAccount: (data) => http.post('/ledger/accounts', data),
+  updateAccount: (id, data) => http.put('/ledger/accounts/' + id, data),
+  deleteAccount: (id) => http.del('/ledger/accounts/' + id),
+
+  // 类别
+  listCategories: (kind) => http.get('/ledger/categories', { kind }),
+  createCategory: (data) => http.post('/ledger/categories', data),
+  updateCategory: (code, data) => http.put('/ledger/categories/' + code, data),
+  deleteCategory: (code) => http.del('/ledger/categories/' + code),
+
+  // 流水
+  listEntries: (params) => http.get('/ledger/entries', params),
+  getEntry: (id) => http.get('/ledger/entries/' + id),
+  createEntry: (data) => http.post('/ledger/entries', data),
+  updateEntry: (id, data) => http.put('/ledger/entries/' + id, data),
+  deleteEntry: (id) => http.del('/ledger/entries/' + id),
+
+  // 统计
+  stats: (from, to, accountId) => http.get('/ledger/stats', { from, to, accountId }),
+
+  // 预算
+  listBudgets: (month) => http.get('/ledger/budgets', { month }),
+  createBudget: (data) => http.post('/ledger/budgets', data),
+  updateBudget: (id, data) => http.put('/ledger/budgets/' + id, data),
+  deleteBudget: (id) => http.del('/ledger/budgets/' + id),
+}
+
 // ====================== 用户管理（ADMIN）======================
 const user = {
   list: (page, size) => http.get('/users', { page, size }),
@@ -84,6 +119,9 @@ const user = {
   update: (id, data) => http.put('/users/' + id, data),
   remove: (id) => http.del('/users/' + id),
   unlock: (id) => http.post('/users/' + id + '/unlock'),
+  // 管理员重置密码（不需要旧密码）
+  resetPassword: (id, newPassword) =>
+    http.post('/users/' + id + '/reset-password', { newPassword }),
 }
 
 // ====================== 用户组（ADMIN）======================
@@ -97,4 +135,4 @@ const group = {
   removeMember: (groupId, userId) => http.del('/groups/' + groupId + '/members/' + userId),
 }
 
-module.exports = { auth, vault, vehicle, expense, user, group }
+module.exports = { auth, vault, vehicle, expense, ledger, user, group }

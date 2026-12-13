@@ -94,14 +94,20 @@ view, text, button, input, textarea, picker, scroll-view {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 8rpx;
   height: 76rpx;
   padding: 0 32rpx;
   border-radius: 10rpx;
   font-size: 28rpx;
-  line-height: 1;
+  line-height: 1.2;
   background: #fff;
   color: #1f2329;
   border: 1rpx solid #d9dce1;
+  /* 微信 button 默认样式带 margin-left/right: auto，
+     放进 flex 容器后会吸走剩余空间，把按钮撑宽 / 挤歪同行元素，这里清掉 */
+  margin-left: 0;
+  margin-right: 0;
+  flex-shrink: 0;
 }
 .btn::after { border: none; }
 .btn--primary {
@@ -124,6 +130,13 @@ view, text, button, input, textarea, picker, scroll-view {
 .btn[disabled] {
   opacity: 0.5;
   color: #fff;
+}
+
+/* 按钮里的图标：给固定宽度，避免 emoji 被测成 0 宽后压住后面的文字 */
+.btn__icon {
+  flex: none;
+  width: 36rpx;
+  text-align: center;
 }
 
 /* 底部固定操作条 */
@@ -279,7 +292,7 @@ view, text, button, input, textarea, picker, scroll-view {
   padding: 0 20rpx;
   height: 76rpx;
 }
-.searchbar input { flex: 1; height: 100%; font-size: 28rpx; }
+.searchbar input { flex: 1; min-width: 0; height: 100%; font-size: 28rpx; }
 
 /* ---------- 分割线 ---------- */
 .divider { height: 1rpx; background: #f0f1f3; margin: 20rpx 0; }
@@ -290,4 +303,193 @@ view, text, button, input, textarea, picker, scroll-view {
   text-align: center;
   color: rgba(0, 0, 0, 0.45);
   font-size: 26rpx;
+}
+
+/* ---------- 空状态（内联，不走自定义组件） ---------- */
+.empty {
+  padding: 80rpx 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16rpx;
+}
+.empty__icon {
+  font-size: 64rpx;
+  opacity: 0.5;
+}
+.empty__text {
+  font-size: 26rpx;
+  color: rgba(0, 0, 0, 0.35);
+}
+
+/* ---------- 隐私授权弹窗（内联） ---------- */
+.pmask {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 48rpx;
+}
+.pdialog {
+  width: 100%;
+  max-width: 600rpx;
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 32rpx 28rpx 24rpx;
+}
+.pdialog__title {
+  font-size: 34rpx;
+  font-weight: 600;
+  color: #1f2329;
+  margin-bottom: 16rpx;
+}
+.pdialog__body {
+  font-size: 26rpx;
+  color: rgba(0, 0, 0, 0.65);
+  line-height: 1.65;
+}
+.pdialog__link {
+  margin-top: 18rpx;
+  font-size: 24rpx;
+  color: #1677ff;
+}
+.pdialog__ops {
+  display: flex;
+  gap: 20rpx;
+  margin-top: 28rpx;
+}
+.pdialog__ops .btn {
+  flex: 1;
+}
+
+/* ---------- 统计网格（内联） ---------- */
+.stat-grid {
+  display: grid;
+  gap: 16rpx;
+}
+.stat {
+  background: #f7f8fa;
+  border-radius: 12rpx;
+  padding: 20rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+  min-width: 0;
+}
+.stat__label {
+  font-size: 22rpx;
+  color: rgba(0, 0, 0, 0.45);
+}
+.stat__value {
+  font-size: 34rpx;
+  font-weight: 600;
+  line-height: 1.2;
+  word-break: break-all;
+}
+.stat__sub {
+  font-size: 20rpx;
+  color: rgba(0, 0, 0, 0.35);
+}
+
+/* ---------- 文字操作链接 ---------- */
+.item__link {
+  font-size: 26rpx;
+  color: #1677ff;
+}
+.item__link--danger {
+  color: #cf1322;
+}
+
+/* ==========================================================================
+   记账本通用样式（ledger 各页共用）
+   ========================================================================== */
+
+/* ---------- 金额颜色 ---------- */
+.lg-amt--out { color: #cf1322; }
+.lg-amt--in { color: #389e0d; }
+.lg-amt--move { color: #1677ff; }
+
+/* ---------- 月份切换条 ---------- */
+.lg-month {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24rpx;
+  margin-bottom: 20rpx;
+}
+.lg-month__nav {
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: 50%;
+  background: #fff;
+  border: 1rpx solid #e5e6eb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.lg-month__arrow {
+  font-size: 34rpx;
+  color: rgba(0, 0, 0, 0.55);
+  line-height: 1;
+}
+.lg-month__label {
+  font-size: 30rpx;
+  font-weight: 600;
+  min-width: 200rpx;
+  text-align: center;
+}
+
+/* ---------- 柱状图（内联） ---------- */
+.chart {
+  width: 100%;
+}
+.chart__plot {
+  display: flex;
+  align-items: flex-end;
+  gap: 8rpx;
+  border-bottom: 1rpx solid #e5e6eb;
+  padding-bottom: 4rpx;
+}
+.chart__col {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+}
+.chart__val {
+  font-size: 18rpx;
+  color: rgba(0, 0, 0, 0.45);
+  margin-bottom: 6rpx;
+}
+.chart__bar {
+  width: 60%;
+  min-height: 4rpx;
+  background: linear-gradient(180deg, #69b1ff 0%, #1677ff 100%);
+  border-radius: 6rpx 6rpx 0 0;
+}
+.chart__axis {
+  display: flex;
+  gap: 8rpx;
+  margin-top: 10rpx;
+}
+.chart__axis-cell {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+.chart__label {
+  font-size: 18rpx;
+  color: rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }

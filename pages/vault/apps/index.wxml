@@ -19,10 +19,13 @@
     </view>
   </block>
 
-  <empty wx:else text="还没有应用，先创建一个吧" />
+  <view class="empty" wx:else>
+    <text class="empty__icon">📭</text>
+    <text class="empty__text">还没有应用，先创建一个吧</text>
+  </view>
 
   <view class="actionbar">
-    <button class="btn btn--primary btn--block" bindtap="onOpenCreate">＋ 新建应用</button>
+    <button class="btn btn--primary btn--block" bindtap="onOpenCreate"><text class="btn__icon">＋</text><text>新建应用</text></button>
   </view>
 
   <!-- 新建 / 编辑弹层 -->

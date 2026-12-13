@@ -30,7 +30,13 @@
       </view>
 
       <view wx:if="{{stats}}">
-        <stat-grid items="{{statItems}}" columns="2" />
+        <view class="stat-grid" style="grid-template-columns: repeat(2, 1fr);">
+          <view class="stat" wx:for="{{statItems}}" wx:key="label">
+            <text class="stat__label">{{item.label}}</text>
+            <text class="stat__value" style="{{item.color ? 'color: ' + item.color : ''}}">{{item.value}}</text>
+            <text class="stat__sub" wx:if="{{item.sub}}">{{item.sub}}</text>
+          </view>
+        </view>
 
         <view class="section" wx:if="{{byCategory.length}}">
           <view class="section__title">按类别汇总</view>
@@ -40,9 +46,21 @@
           </view>
         </view>
 
-        <view class="section" wx:if="{{chartData.length > 1}}">
+        <view class="section" wx:if="{{chartBars.length > 1}}">
           <view class="section__title">月度花费趋势</view>
-          <bar-chart items="{{chartData}}" barHeight="240" />
+          <view class="chart">
+            <view class="chart__plot" style="height: 240rpx;">
+              <view class="chart__col" wx:for="{{chartBars}}" wx:key="label">
+                <text class="chart__val">{{item.text}}</text>
+                <view class="chart__bar" style="height: {{item.height}}%;"></view>
+              </view>
+            </view>
+            <view class="chart__axis">
+              <view class="chart__axis-cell" wx:for="{{chartBars}}" wx:key="label">
+                <text class="chart__label">{{item.label}}</text>
+              </view>
+            </view>
+          </view>
         </view>
 
         <view class="section" wx:if="{{monthlyDetail.length}}">
@@ -59,7 +77,10 @@
         </view>
       </view>
 
-      <empty wx:if="{{stats && stats.totalCount === 0}}" text="该日期范围内没有记录" />
+      <view class="empty" wx:if="{{stats && stats.totalCount === 0}}">
+        <text class="empty__icon">📭</text>
+        <text class="empty__text">该日期范围内没有记录</text>
+      </view>
     </view>
 
     <!-- 费用记录 -->
@@ -90,12 +111,15 @@
         </view>
       </block>
 
-      <empty wx:else text="还没有费用记录" />
+      <view class="empty" wx:else>
+        <text class="empty__icon">📭</text>
+        <text class="empty__text">还没有费用记录</text>
+      </view>
     </view>
   </block>
 
   <view class="actionbar">
     <button class="btn" bindtap="onGoList">返回列表</button>
-    <button class="btn btn--primary" bindtap="onAddRecord">＋ 记一笔</button>
+    <button class="btn btn--primary" bindtap="onAddRecord"><text class="btn__icon">＋</text><text>记一笔</text></button>
   </view>
 </view>

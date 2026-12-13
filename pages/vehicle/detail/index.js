@@ -1,5 +1,5 @@
-const api = require('../../utils/api')
-const fmt = require('../../utils/format')
+const api = require('../../../utils/api')
+const fmt = require('../../../utils/format')
 
 const LABEL_MAP = {
   GASOLINE_92: '92# 汽油',
@@ -20,6 +20,7 @@ Page({
     statItems: [],
     byCategory: [],
     chartData: [],
+    chartBars: [],
     monthlyDetail: [],
     from: '',
     to: '',
@@ -120,6 +121,20 @@ Page({
           text: fmt.money(m.totalSpent),
         }))
 
+        // 柱状图高度按最大值归一化（原先由 bar-chart 组件的 observer 计算，现内联到页面）
+        let chartMax = 0
+        chartData.forEach((i) => {
+          if (i.value > chartMax) chartMax = i.value
+        })
+        const chartBars = chartData.map((i) => {
+          const pct = chartMax > 0 ? (i.value / chartMax) * 100 : 0
+          return {
+            label: i.label,
+            text: i.text,
+            height: pct > 0 ? Math.max(3, Math.round(pct)) : 2,
+          }
+        })
+
         const monthlyDetail = trend.map((m) => {
           const cats = []
           const by = m.byCategory || {}
@@ -146,6 +161,7 @@ Page({
           statItems,
           byCategory,
           chartData,
+          chartBars,
           monthlyDetail,
         })
       })

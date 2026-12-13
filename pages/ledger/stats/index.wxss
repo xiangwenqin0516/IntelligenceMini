@@ -1,0 +1,81 @@
+/* 记账本 · 统计 */
+
+.lg-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16rpx;
+}
+
+/* 占比条 */
+.lg-bar-row {
+  padding: 14rpx 0;
+  border-bottom: 1rpx solid #f0f1f3;
+}
+.lg-bar-row:last-child { border-bottom: none; }
+.lg-bar-row__icon { font-size: 30rpx; }
+.lg-bar-row__name { font-size: 27rpx; font-weight: 500; }
+.lg-bar {
+  height: 12rpx;
+  border-radius: 999rpx;
+  background: #f0f2f5;
+  overflow: hidden;
+  margin-top: 10rpx;
+}
+.lg-bar__fill {
+  height: 100%;
+  border-radius: 999rpx;
+  background: linear-gradient(90deg, #69b1ff 0%, #1677ff 100%);
+}
+.lg-bar__fill--in {
+  background: linear-gradient(90deg, #95de64 0%, #389e0d 100%);
+}
+.lg-bar__fill--pay {
+  background: linear-gradient(90deg, #b3d8ff 0%, #4096ff 100%);
+}
+
+/* 趋势图（双色柱） */
+.lg-trend {
+  display: flex;
+  align-items: flex-end;
+  gap: 4rpx;
+  height: 160rpx;
+  width: 100%;
+}
+.lg-trend__bar {
+  flex: 1;
+  min-width: 0;
+  min-height: 4rpx;
+  border-radius: 4rpx 4rpx 0 0;
+}
+.lg-trend__bar--in { background: #95de64; }
+.lg-trend__bar--out { background: #ff7875; }
+
+.lg-dot {
+  width: 16rpx;
+  height: 16rpx;
+  border-radius: 50%;
+}
+.lg-dot--in { background: #95de64; }
+.lg-dot--out { background: #ff7875; }
+
+/* 账户行 */
+.lg-acc-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  padding: 14rpx 0;
+  border-bottom: 1rpx solid #f0f1f3;
+}
+.lg-acc-row:last-child { border-bottom: none; }
+.lg-acc-row__icon { font-size: 30rpx; }
+.lg-acc-row__name { font-size: 27rpx; }
+.lg-acc-row__amt {
+  font-size: 21rpx;
+  text-align: right;
+  line-height: 1.4;
+}
+.lg-acc-row__bal {
+  font-size: 27rpx;
+  min-width: 140rpx;
+  text-align: right;
+}

@@ -19,7 +19,10 @@
     </view>
   </block>
 
-  <empty wx:else text="还没有车辆，点下方「新建车辆」" />
+  <view class="empty" wx:else>
+    <text class="empty__icon">📭</text>
+    <text class="empty__text">还没有车辆，点下方「新建车辆」</text>
+  </view>
 
   <view class="card" style="margin-top:24rpx;">
     <view class="menu" bindtap="onGoCategories">
@@ -29,7 +32,7 @@
   </view>
 
   <view class="actionbar">
-    <button class="btn btn--primary btn--block" bindtap="onOpenCreate">＋ 新建车辆</button>
+    <button class="btn btn--primary btn--block" bindtap="onOpenCreate"><text class="btn__icon">＋</text><text>新建车辆</text></button>
   </view>
 
   <!-- 新建 / 编辑车辆 -->

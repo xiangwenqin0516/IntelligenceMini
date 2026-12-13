@@ -1,0 +1,74 @@
+<view class="page page--fixedbottom">
+  <view class="chips mb-m">
+    <view class="chip {{mode === item.value ? 'chip--active' : ''}}" wx:for="{{modes}}" wx:key="value"
+      data-value="{{item.value}}" bindtap="onMode">{{item.label}}</view>
+  </view>
+
+  <view class="loading" wx:if="{{loading}}">加载中…</view>
+
+  <block wx:elif="{{cats.length}}">
+    <view class="lg-cat-row" wx:for="{{cats}}" wx:key="code">
+      <text class="lg-cat-row__icon">{{item.icon || '•'}}</text>
+      <view class="grow">
+        <view class="row gap-s">
+          <text class="strong lg-cat-row__name">{{item.name}}</text>
+          <text class="tag {{item.isSystem ? 'tag--blue' : ''}}">{{item.isSystem ? '系统' : '自定义'}}</text>
+        </view>
+        <view class="row gap-s mt-s">
+          <text class="mono muted">{{item.code}}</text>
+          <text class="muted">{{item.entryCount}} 笔</text>
+          <text class="muted">¥ {{item.amountText}}</text>
+        </view>
+      </view>
+      <view class="col gap-s">
+        <text class="item__link" data-code="{{item.code}}" bindtap="onEdit">编辑</text>
+        <text class="item__link item__link--danger" wx:if="{{!item.isSystem}}" data-code="{{item.code}}"
+          bindtap="onDelete">删除</text>
+      </view>
+    </view>
+  </block>
+
+  <view class="empty" wx:else>
+    <text class="empty__icon">🏷️</text>
+    <text class="empty__text">还没有类别</text>
+  </view>
+
+  <view class="actionbar">
+    <button class="btn btn--primary btn--block" bindtap="onOpenCreate">
+      <text class="btn__icon">＋</text><text>新建自定义类别</text>
+    </button>
+  </view>
+
+  <!-- 新建 / 编辑 -->
+  <view class="mask" wx:if="{{sheetVisible}}" catchtouchmove="noop">
+    <view class="sheet">
+      <view class="sheet__title">
+        <text>{{editing ? '编辑类别：' + editing.name : '新建自定义类别'}}</text>
+        <text class="sheet__close" bindtap="onCloseSheet">✕</text>
+      </view>
+
+      <view class="field" wx:if="{{!editing}}">
+        <text class="field__label">类别代码<span class="req">*</span></text>
+        <input class="input input--mono" value="{{form.code}}" bindinput="onFormInput" data-field="code"
+          placeholder="COFFEE" maxlength="50" />
+        <text class="field__hint">只能英文/下划线，建议大写；系统预置类别已包含餐饮、交通、购物等常用项</text>
+      </view>
+
+      <view class="field">
+        <text class="field__label">显示名称<span class="req">*</span></text>
+        <input class="input" value="{{form.name}}" bindinput="onFormInput" data-field="name"
+          placeholder="如：咖啡" maxlength="50" />
+      </view>
+
+      <view class="field">
+        <text class="field__label">图标</text>
+        <input class="input" value="{{form.icon}}" bindinput="onFormInput" data-field="icon"
+          placeholder="emoji，如 ☕（可选）" maxlength="20" />
+      </view>
+
+      <button class="btn btn--primary btn--block" bindtap="onSubmit" loading="{{submitting}}" disabled="{{submitting}}">
+        保存
+      </button>
+    </view>
+  </view>
+</view>

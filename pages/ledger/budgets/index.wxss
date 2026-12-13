@@ -1,0 +1,32 @@
+/* 记账本 · 预算 */
+
+.lg-budget__label {
+  font-size: 30rpx;
+  font-weight: 600;
+}
+.lg-budget__status {
+  font-size: 24rpx;
+  color: #389e0d;
+  font-weight: 500;
+}
+.lg-budget__status.lg-budget--warn { color: #fa8c16; }
+.lg-budget__status.lg-budget--over { color: #cf1322; }
+
+.lg-budget__bar {
+  height: 18rpx;
+  border-radius: 999rpx;
+  background: #f0f2f5;
+  overflow: hidden;
+  margin-top: 14rpx;
+}
+.lg-budget__fill {
+  height: 100%;
+  border-radius: 999rpx;
+  background: linear-gradient(90deg, #69b1ff 0%, #1677ff 100%);
+}
+.lg-budget__fill.lg-budget--warn {
+  background: linear-gradient(90deg, #ffd591 0%, #fa8c16 100%);
+}
+.lg-budget__fill.lg-budget--over {
+  background: linear-gradient(90deg, #ff7875 0%, #cf1322 100%);
+}

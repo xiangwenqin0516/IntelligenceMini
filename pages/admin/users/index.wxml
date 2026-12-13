@@ -26,10 +26,13 @@
     </view>
   </block>
 
-  <empty wx:else text="没有用户" />
+  <view class="empty" wx:else>
+    <text class="empty__icon">📭</text>
+    <text class="empty__text">没有用户</text>
+  </view>
 
   <view class="actionbar">
-    <button class="btn btn--primary btn--block" bindtap="onOpenCreate">＋ 新建用户</button>
+    <button class="btn btn--primary btn--block" bindtap="onOpenCreate"><text class="btn__icon">＋</text><text>新建用户</text></button>
   </view>
 
   <!-- 新建 / 编辑用户 -->
@@ -79,6 +82,32 @@
       </view>
 
       <button class="btn btn--primary btn--block" bindtap="onSubmit" loading="{{submitting}}" disabled="{{submitting}}">保存</button>
+    </view>
+  </view>
+
+  <!-- 重置密码 -->
+  <view class="mask" wx:if="{{pwdVisible}}" catchtouchmove="noop">
+    <view class="sheet">
+      <view class="sheet__title">
+        <text>重置密码{{pwdTarget ? ' - ' + pwdTarget.username : ''}}</text>
+        <text class="sheet__close" bindtap="onCloseReset">✕</text>
+      </view>
+
+      <view class="muted" style="font-size:24rpx;margin-bottom:16rpx;">
+        不需要旧密码，重置后旧密码立即失效。
+      </view>
+
+      <view class="field">
+        <text class="field__label">新密码<span class="req">*</span></text>
+        <input class="input" password value="{{pwdForm.newPassword}}" bindinput="onPwdInput" data-field="newPassword" placeholder="8-64 位" maxlength="64" />
+      </view>
+
+      <view class="field">
+        <text class="field__label">确认新密码<span class="req">*</span></text>
+        <input class="input" password value="{{pwdForm.confirmPassword}}" bindinput="onPwdInput" data-field="confirmPassword" placeholder="再输入一次" maxlength="64" />
+      </view>
+
+      <button class="btn btn--primary btn--block" bindtap="onSubmitReset" loading="{{pwdSubmitting}}" disabled="{{pwdSubmitting}}">重置</button>
     </view>
   </view>
 </view>

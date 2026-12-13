@@ -57,6 +57,29 @@
   margin-bottom: 0;
 }
 
+/* 识别失败（模型报错等），错误信息可能比较长，完整展示 */
+.errorbox {
+  background: #fff1f0;
+  border: 1rpx solid #ffccc7;
+  border-radius: 10rpx;
+  padding: 20rpx;
+  margin-top: 16rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+.errorbox__title {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #cf1322;
+}
+.errorbox__msg {
+  font-size: 24rpx;
+  color: #a8071a;
+  line-height: 1.6;
+  word-break: break-all;
+}
+
 .mini-stat {
   display: flex;
   flex-direction: column;

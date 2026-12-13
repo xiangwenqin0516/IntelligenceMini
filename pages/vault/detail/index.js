@@ -1,6 +1,6 @@
-const api = require('../../utils/api')
-const fmt = require('../../utils/format')
-const clipboard = require('../../utils/clipboard')
+const api = require('../../../utils/api')
+const fmt = require('../../../utils/format')
+const clipboard = require('../../../utils/clipboard')
 
 const MASK = '******'
 
@@ -9,12 +9,59 @@ Page({
     id: null,
     item: null,
     loading: false,
+
+    // 隐私授权弹窗（内联实现，不再依赖自定义组件）
+    privacyVisible: false,
   },
 
   onLoad(options) {
     const id = Number(options.id)
     this.setData({ id })
+    // 把自己注册成隐私授权弹窗的承载者，供 app.js 的 onNeedPrivacyAuthorization 调用
+    const app = getApp()
+    if (!app.globalData) app.globalData = {}
+    if (!app.globalData.privacyDialogs) app.globalData.privacyDialogs = []
+    app.globalData.privacyDialogs.push(this)
     this.load()
+  },
+
+  onUnload() {
+    const app = getApp()
+    if (app.globalData && app.globalData.privacyDialogs) {
+      app.globalData.privacyDialogs = app.globalData.privacyDialogs.filter((d) => d !== this)
+    }
+  },
+
+  noop() {},
+
+  /** 由 app.js 的 onNeedPrivacyAuthorization 回调调用 */
+  show(resolve) {
+    this._privacyResolve = resolve
+    this.setData({ privacyVisible: true })
+  },
+
+  onPrivacyAgree() {
+    if (this._privacyResolve) {
+      this._privacyResolve({ buttonId: 'agree-btn', event: 'agree' })
+    }
+    this._privacyResolve = null
+    this.setData({ privacyVisible: false })
+  },
+
+  onPrivacyDisagree() {
+    if (this._privacyResolve) {
+      this._privacyResolve({ event: 'disagree' })
+    }
+    this._privacyResolve = null
+    this.setData({ privacyVisible: false })
+  },
+
+  onOpenContract() {
+    wx.openPrivacyContract({
+      fail: function () {
+        wx.showToast({ title: '暂时无法打开隐私协议', icon: 'none' })
+      },
+    })
   },
 
   load() {

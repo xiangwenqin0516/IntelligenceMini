@@ -1,5 +1,5 @@
-const api = require('../../utils/api')
-const fmt = require('../../utils/format')
+const api = require('../../../utils/api')
+const fmt = require('../../../utils/format')
 
 const EMOJI_LIST = ['📦', '🐙', '💬', '📧', '🎵', '🎬', '🛒', '💰', '🎮', '🔐', '☁️', '🛠️', '🌐', '📱', '🏦', '☂️']
 

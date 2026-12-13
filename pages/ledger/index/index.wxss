@@ -1,0 +1,133 @@
+/* 记账本 · 账本首页 */
+
+/* ---------- 收支汇总 ---------- */
+.lg-summary__col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+}
+.lg-summary__col--right {
+  align-items: flex-end;
+}
+.lg-summary__label {
+  font-size: 24rpx;
+  color: rgba(0, 0, 0, 0.45);
+}
+.lg-summary__value {
+  font-size: 38rpx;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.lg-summary__balance {
+  font-size: 30rpx;
+}
+
+/* ---------- 账户余额横滑 ---------- */
+.lg-accounts {
+  width: 100%;
+  white-space: nowrap;
+}
+.lg-acc {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 4rpx;
+  background: #f7f8fa;
+  border-radius: 12rpx;
+  padding: 16rpx 20rpx;
+  margin-right: 16rpx;
+  min-width: 180rpx;
+}
+.lg-acc__icon { font-size: 32rpx; }
+.lg-acc__name {
+  font-size: 24rpx;
+  color: rgba(0, 0, 0, 0.55);
+}
+.lg-acc__balance {
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+/* ---------- 预算进度 ---------- */
+.lg-budget {
+  padding: 16rpx 0;
+  border-bottom: 1rpx solid #f0f1f3;
+}
+.lg-budget:last-child { border-bottom: none; }
+.lg-budget__label {
+  font-size: 27rpx;
+  font-weight: 500;
+}
+.lg-budget__bar {
+  height: 14rpx;
+  border-radius: 999rpx;
+  background: #f0f2f5;
+  overflow: hidden;
+  margin-top: 10rpx;
+}
+.lg-budget__fill {
+  height: 100%;
+  border-radius: 999rpx;
+  background: linear-gradient(90deg, #69b1ff 0%, #1677ff 100%);
+}
+.lg-budget__fill.lg-budget--warn {
+  background: linear-gradient(90deg, #ffd591 0%, #fa8c16 100%);
+}
+.lg-budget__fill.lg-budget--over {
+  background: linear-gradient(90deg, #ff7875 0%, #cf1322 100%);
+}
+
+/* ---------- 筛选横滑 ---------- */
+.lg-filters {
+  width: 100%;
+  white-space: nowrap;
+  margin-bottom: 16rpx;
+}
+/* scroll-view 里的 chip 默认是块级，会竖着排——改成 inline-block 才是横排 */
+.lg-filters .chip {
+  display: inline-block;
+  margin-right: 12rpx;
+}
+
+/* ---------- 流水列表 ---------- */
+.lg-day {
+  margin-bottom: 24rpx;
+}
+.lg-day__head {
+  padding: 8rpx 4rpx 12rpx;
+}
+.lg-day__label {
+  font-size: 26rpx;
+  font-weight: 600;
+}
+.lg-entry {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  background: #fff;
+  border-radius: 14rpx;
+  padding: 20rpx 24rpx;
+  margin-bottom: 12rpx;
+}
+.lg-entry__icon {
+  font-size: 36rpx;
+  width: 48rpx;
+  text-align: center;
+  flex: none;
+}
+.lg-entry__title {
+  font-size: 28rpx;
+  font-weight: 500;
+  display: block;
+}
+.lg-entry__sub {
+  font-size: 22rpx;
+  color: rgba(0, 0, 0, 0.45);
+  display: block;
+  margin-top: 4rpx;
+}
+.lg-entry__amount {
+  font-size: 30rpx;
+  font-weight: 600;
+  flex: none;
+}

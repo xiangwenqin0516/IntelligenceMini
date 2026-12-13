@@ -1,0 +1,126 @@
+<view class="page">
+  <!-- 月份切换 -->
+  <view class="lg-month">
+    <view class="lg-month__nav" bindtap="onPrevMonth"><text class="lg-month__arrow">‹</text></view>
+    <view class="lg-month__label" bindtap="onThisMonth">{{monthLabel}}</view>
+    <view class="lg-month__nav" bindtap="onNextMonth"><text class="lg-month__arrow">›</text></view>
+  </view>
+
+  <view class="loading" wx:if="{{loading}}">加载中…</view>
+
+  <block wx:else>
+    <!-- 总览 -->
+    <view class="card lg-stats-grid">
+      <view class="stat">
+        <text class="stat__label">支出</text>
+        <text class="stat__value lg-amt--out">¥ {{summary.expense}}</text>
+      </view>
+      <view class="stat">
+        <text class="stat__label">收入</text>
+        <text class="stat__value lg-amt--in">¥ {{summary.income}}</text>
+      </view>
+      <view class="stat">
+        <text class="stat__label">结余</text>
+        <text class="stat__value">¥ {{summary.balance}}</text>
+      </view>
+      <view class="stat">
+        <text class="stat__label">日均支出</text>
+        <text class="stat__value">¥ {{summary.avg}}</text>
+        <text class="stat__sub">共 {{summary.count}} 笔</text>
+      </view>
+    </view>
+
+    <!-- 支出分类 -->
+    <view class="card" wx:if="{{expenseCats.length}}">
+      <view class="card__title card__title--sm">支出分类</view>
+      <view class="lg-bar-row" wx:for="{{expenseCats}}" wx:key="code">
+        <view class="row-between">
+          <view class="row gap-s">
+            <text class="lg-bar-row__icon">{{item.icon || '•'}}</text>
+            <text class="lg-bar-row__name">{{item.name}}</text>
+            <text class="muted">{{item.count}} 笔</text>
+          </view>
+          <text class="strong">¥ {{item.amountText}}</text>
+        </view>
+        <view class="lg-bar">
+          <view class="lg-bar__fill" style="width:{{item.percent}}%;"></view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 收入分类 -->
+    <view class="card" wx:if="{{incomeCats.length}}">
+      <view class="card__title card__title--sm">收入分类</view>
+      <view class="lg-bar-row" wx:for="{{incomeCats}}" wx:key="code">
+        <view class="row-between">
+          <view class="row gap-s">
+            <text class="lg-bar-row__icon">{{item.icon || '•'}}</text>
+            <text class="lg-bar-row__name">{{item.name}}</text>
+            <text class="muted">{{item.count}} 笔</text>
+          </view>
+          <text class="strong lg-amt--in">¥ {{item.amountText}}</text>
+        </view>
+        <view class="lg-bar">
+          <view class="lg-bar__fill lg-bar__fill--in" style="width:{{item.percent}}%;"></view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 月度趋势 -->
+    <view class="card" wx:if="{{trend.length}}">
+      <view class="card__title card__title--sm">月度趋势</view>
+      <view class="chart">
+        <view class="chart__plot">
+          <view class="chart__col" wx:for="{{trend}}" wx:key="month">
+            <view class="lg-trend">
+              <view class="lg-trend__bar lg-trend__bar--in" style="height:{{item.incomeH}}%;"></view>
+              <view class="lg-trend__bar lg-trend__bar--out" style="height:{{item.expenseH}}%;"></view>
+            </view>
+          </view>
+        </view>
+        <view class="chart__axis">
+          <view class="chart__axis-cell" wx:for="{{trend}}" wx:key="month">
+            <text class="chart__label">{{item.label}}</text>
+          </view>
+        </view>
+      </view>
+      <view class="row gap-l mt-m">
+        <view class="row gap-s"><view class="lg-dot lg-dot--in"></view><text class="muted">收入</text></view>
+        <view class="row gap-s"><view class="lg-dot lg-dot--out"></view><text class="muted">支出</text></view>
+      </view>
+    </view>
+
+    <!-- 支付方式 -->
+    <view class="card" wx:if="{{payments.length}}">
+      <view class="card__title card__title--sm">支付方式</view>
+      <view class="lg-bar-row" wx:for="{{payments}}" wx:key="method">
+        <view class="row-between">
+          <text class="lg-bar-row__name">{{item.label}}</text>
+          <text class="strong">¥ {{item.amountText}}</text>
+        </view>
+        <view class="lg-bar">
+          <view class="lg-bar__fill lg-bar__fill--pay" style="width:{{item.percent}}%;"></view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 账户 -->
+    <view class="card" wx:if="{{accounts.length}}">
+      <view class="card__title card__title--sm">账户收支</view>
+      <view class="lg-acc-row" wx:for="{{accounts}}" wx:key="accountId">
+        <text class="lg-acc-row__icon">{{item.icon || '•'}}</text>
+        <text class="grow lg-acc-row__name">{{item.name}}</text>
+        <view class="col">
+          <text class="lg-amt--out lg-acc-row__amt">-{{item.expenseText}}</text>
+          <text class="lg-amt--in lg-acc-row__amt">+{{item.incomeText}}</text>
+        </view>
+        <text class="strong lg-acc-row__bal">¥ {{item.balanceText}}</text>
+      </view>
+    </view>
+
+    <view class="empty" wx:if="{{!expenseCats.length && !incomeCats.length}}">
+      <text class="empty__icon">📊</text>
+      <text class="empty__text">这个月还没有数据</text>
+    </view>
+  </block>
+</view>

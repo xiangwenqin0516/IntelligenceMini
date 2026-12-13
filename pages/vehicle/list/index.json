@@ -1,6 +1,4 @@
 {
-  "usingComponents": {
-    "empty": "/components/empty/index"
-  },
+  "usingComponents": {},
   "navigationBarTitleText": "用车管理"
 }

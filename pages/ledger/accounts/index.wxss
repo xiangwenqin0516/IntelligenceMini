@@ -1,0 +1,27 @@
+/* 记账本 · 账户管理 */
+
+.lg-acct {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  background: #fff;
+  border-radius: 14rpx;
+  padding: 20rpx 24rpx;
+  margin-bottom: 12rpx;
+}
+.lg-acct__icon {
+  font-size: 38rpx;
+  width: 48rpx;
+  text-align: center;
+  flex: none;
+}
+.lg-acct__name {
+  font-size: 29rpx;
+}
+.lg-acct__ops {
+  align-items: flex-end;
+  flex: none;
+}
+.lg-acct__balance {
+  font-size: 30rpx;
+}

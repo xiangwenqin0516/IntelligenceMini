@@ -22,10 +22,13 @@
     </view>
   </block>
 
-  <empty wx:else text="还没有类别" />
+  <view class="empty" wx:else>
+    <text class="empty__icon">📭</text>
+    <text class="empty__text">还没有类别</text>
+  </view>
 
   <view class="actionbar">
-    <button class="btn btn--primary btn--block" bindtap="onOpenCreate">＋ 新建自定义类别</button>
+    <button class="btn btn--primary btn--block" bindtap="onOpenCreate"><text class="btn__icon">＋</text><text>新建自定义类别</text></button>
   </view>
 
   <!-- 新建 / 编辑 -->

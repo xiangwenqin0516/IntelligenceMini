@@ -1,4 +1,4 @@
-const api = require('../../utils/api')
+const api = require('../../../utils/api')
 
 const FUEL_TYPES = [
   { value: 'GASOLINE_92', label: '92# 汽油' },

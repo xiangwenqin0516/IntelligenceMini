@@ -13,7 +13,13 @@
     "pages/vehicle/record/index",
     "pages/vehicle/categories/index",
     "pages/admin/users/index",
-    "pages/admin/groups/index"
+    "pages/admin/groups/index",
+    "pages/ledger/index/index",
+    "pages/ledger/entry/index",
+    "pages/ledger/stats/index",
+    "pages/ledger/categories/index",
+    "pages/ledger/accounts/index",
+    "pages/ledger/budgets/index"
   ],
   "window": {
     "backgroundTextStyle": "dark",

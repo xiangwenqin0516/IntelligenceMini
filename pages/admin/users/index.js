@@ -1,5 +1,5 @@
-const api = require('../../utils/api')
-const fmt = require('../../utils/format')
+const api = require('../../../utils/api')
+const fmt = require('../../../utils/format')
 
 const ROLES = [
   { value: 'USER', label: '普通用户' },
@@ -21,6 +21,12 @@ Page({
     roles: ROLES,
     roleIndex: 0,
     form: { username: '', password: '', displayName: '', email: '', role: 'USER', status: 1 },
+
+    // 重置密码弹窗
+    pwdVisible: false,
+    pwdTarget: null,
+    pwdSubmitting: false,
+    pwdForm: { newPassword: '', confirmPassword: '' },
   },
 
   onShow() {
@@ -162,12 +168,57 @@ Page({
     const u = this.data.users.find((x) => x.id === id)
     if (!u) return
     wx.showActionSheet({
-      itemList: ['解除锁定', '删除用户'],
+      itemList: ['重置密码', '解除锁定', '删除用户'],
       success: (res) => {
-        if (res.tapIndex === 0) this.doUnlock(id)
-        else if (res.tapIndex === 1) this.doDelete(id, u)
+        if (res.tapIndex === 0) this.onOpenReset(u)
+        else if (res.tapIndex === 1) this.doUnlock(id)
+        else if (res.tapIndex === 2) this.doDelete(id, u)
       },
     })
+  },
+
+  // ---------- 重置密码 ----------
+  onOpenReset(u) {
+    this.setData({
+      pwdVisible: true,
+      pwdTarget: u,
+      pwdSubmitting: false,
+      pwdForm: { newPassword: '', confirmPassword: '' },
+    })
+  },
+
+  onCloseReset() {
+    this.setData({ pwdVisible: false, pwdTarget: null })
+  },
+
+  onPwdInput(e) {
+    const field = e.currentTarget.dataset.field
+    this.setData({ ['pwdForm.' + field]: e.detail.value })
+  },
+
+  onSubmitReset() {
+    if (this.data.pwdSubmitting) return
+    const target = this.data.pwdTarget
+    if (!target) return
+
+    const newPassword = this.data.pwdForm.newPassword || ''
+    const confirm = this.data.pwdForm.confirmPassword || ''
+
+    if (newPassword.length < 8 || newPassword.length > 64) {
+      return wx.showToast({ title: '密码需 8-64 位', icon: 'none' })
+    }
+    if (newPassword !== confirm) {
+      return wx.showToast({ title: '两次输入不一致', icon: 'none' })
+    }
+
+    this.setData({ pwdSubmitting: true })
+    api.user
+      .resetPassword(target.id, newPassword)
+      .then(() => {
+        this.setData({ pwdSubmitting: false, pwdVisible: false, pwdTarget: null })
+        wx.showToast({ title: '密码已重置', icon: 'success' })
+      })
+      .catch(() => this.setData({ pwdSubmitting: false }))
   },
 
   doUnlock(id) {

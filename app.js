@@ -39,7 +39,8 @@ App({
     wx.onNeedPrivacyAuthorization((resolve) => {
       const dialogs = this.globalData.privacyDialogs || []
       if (dialogs.length) {
-        dialogs[0].show(resolve)
+        // 取最后注册的（页面栈最上层），否则弹窗会出现在被压住的页面上
+        dialogs[dialogs.length - 1].show(resolve)
       }
       // 没有承载弹窗时不调用 resolve，交给微信官方弹窗兜底
     })

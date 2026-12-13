@@ -1,0 +1,20 @@
+/* 记账本 · 类别管理 */
+
+.lg-cat-row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  background: #fff;
+  border-radius: 14rpx;
+  padding: 20rpx 24rpx;
+  margin-bottom: 12rpx;
+}
+.lg-cat-row__icon {
+  font-size: 38rpx;
+  width: 48rpx;
+  text-align: center;
+  flex: none;
+}
+.lg-cat-row__name {
+  font-size: 29rpx;
+}

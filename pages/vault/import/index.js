@@ -1,5 +1,5 @@
-const api = require('../../utils/api')
-const config = require('../../config/index')
+const api = require('../../../utils/api')
+const config = require('../../../config/index')
 
 Page({
   data: {
@@ -10,6 +10,7 @@ Page({
     source: '',
     parsing: false,
     tooLong: false,
+    errorMsg: '',
 
     candidates: [],
     selectedCount: 0,
@@ -46,7 +47,7 @@ Page({
       return wx.showToast({ title: '内容过长', icon: 'none' })
     }
 
-    this.setData({ parsing: true })
+    this.setData({ parsing: true, errorMsg: '' })
     api.vault
       .parseTextImport(text, (this.data.source || '').trim() || undefined)
       .then((res) => {
@@ -74,7 +75,11 @@ Page({
         })
         this.loadApps()
       })
-      .catch(() => this.setData({ parsing: false }))
+      .catch((e) => {
+        // 后端在模型报错时会把模型原始错误信息带回来（业务码 1201），
+        // 这里直接展示，别再用 toast（toast 放不下长错误信息）
+        this.setData({ parsing: false, errorMsg: (e && e.message) || '识别失败，请稍后重试' })
+      })
   },
 
   loadApps() {

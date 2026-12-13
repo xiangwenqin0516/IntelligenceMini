@@ -1,6 +1,4 @@
 {
-  "usingComponents": {
-    "privacy-dialog": "/components/privacy-dialog/index"
-  },
+  "usingComponents": {},
   "navigationBarTitleText": "条目详情"
 }

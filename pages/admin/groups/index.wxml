@@ -18,10 +18,13 @@
     </view>
   </block>
 
-  <empty wx:else text="还没有用户组" />
+  <view class="empty" wx:else>
+    <text class="empty__icon">📭</text>
+    <text class="empty__text">还没有用户组</text>
+  </view>
 
   <view class="actionbar">
-    <button class="btn btn--primary btn--block" bindtap="onOpenCreate">＋ 新建用户组</button>
+    <button class="btn btn--primary btn--block" bindtap="onOpenCreate"><text class="btn__icon">＋</text><text>新建用户组</text></button>
   </view>
 
   <!-- 新建 / 编辑用户组 -->
@@ -61,7 +64,10 @@
         </view>
         <text class="tag {{item.role === 'ADMIN' ? 'tag--blue' : ''}}">{{item.role === 'ADMIN' ? '管理员' : '用户'}}</text>
       </view>
-      <empty wx:if="{{!loadingMembers && !members.length}}" text="没有可添加的用户" />
+      <view class="empty" wx:if="{{!loadingMembers && !members.length}}">
+        <text class="empty__icon">📭</text>
+        <text class="empty__text">没有可添加的用户</text>
+      </view>
     </view>
   </view>
 </view>

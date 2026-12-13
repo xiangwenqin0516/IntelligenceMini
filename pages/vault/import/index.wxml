@@ -36,6 +36,12 @@
         </view>
         <text class="field__error" wx:if="{{tooLong}}">内容超出 {{maxText}} 字符上限</text>
       </view>
+
+      <!-- 模型报错等失败原因（后端会把模型原始报错信息带回来） -->
+      <view class="errorbox" wx:if="{{errorMsg}}">
+        <text class="errorbox__title">识别失败</text>
+        <text class="errorbox__msg">{{errorMsg}}</text>
+      </view>
     </view>
 
     <view class="actionbar">

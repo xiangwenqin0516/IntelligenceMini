@@ -62,6 +62,21 @@ Page({
   onGoRegister() {
     wx.navigateTo({ url: '/pages/register/index' })
   },
+  onGoLedger() {
+    wx.navigateTo({ url: '/pages/ledger/index/index' })
+  },
+  onGoLedgerStats() {
+    wx.navigateTo({ url: '/pages/ledger/stats/index' })
+  },
+  onGoLedgerBudgets() {
+    wx.navigateTo({ url: '/pages/ledger/budgets/index' })
+  },
+  onGoLedgerAccounts() {
+    wx.navigateTo({ url: '/pages/ledger/accounts/index' })
+  },
+  onGoLedgerCategories() {
+    wx.navigateTo({ url: '/pages/ledger/categories/index' })
+  },
 
   // ---------- 修改密码 ----------
   onChangePassword() {
