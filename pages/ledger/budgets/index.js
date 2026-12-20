@@ -125,6 +125,11 @@ Page({
       ;(accs || []).forEach((a, i) => {
         if (a.id === b.accountId) accIndex = i
       })
+      if (b.scope === 'CATEGORY' && b.categoryCode) {
+        ;(this.data.cats || []).forEach((c, i) => {
+          if (c.code === b.categoryCode) catIndex = i
+        })
+      }
       this.setData({
         sheetVisible: true,
         editing: b,

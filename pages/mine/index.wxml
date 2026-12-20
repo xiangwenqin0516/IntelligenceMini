@@ -83,7 +83,7 @@
       </view>
       <view class="field">
         <text class="field__label">新密码<span class="req">*</span></text>
-        <input class="input" password value="{{newPassword}}" bindinput="onPwdInput" data-field="newPassword" placeholder="至少 6 位" />
+        <input class="input" password value="{{newPassword}}" bindinput="onPwdInput" data-field="newPassword" placeholder="8-64 位" maxlength="64" />
       </view>
       <view class="field">
         <text class="field__label">确认新密码<span class="req">*</span></text>

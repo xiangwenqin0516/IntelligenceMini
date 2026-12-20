@@ -5,11 +5,11 @@
 
     <view class="field">
       <text class="field__label">用户名<span class="req">*</span></text>
-      <input class="input" value="{{username}}" bindinput="onInput" data-field="username" placeholder="登录用，建议字母数字" />
+      <input class="input" value="{{username}}" bindinput="onInput" data-field="username" placeholder="3-50 位，字母数字下划线" maxlength="50" />
     </view>
     <view class="field">
       <text class="field__label">密码<span class="req">*</span></text>
-      <input class="input" password value="{{password}}" bindinput="onInput" data-field="password" placeholder="至少 6 位" />
+      <input class="input" password value="{{password}}" bindinput="onInput" data-field="password" placeholder="8-64 位" maxlength="64" />
     </view>
     <view class="field">
       <text class="field__label">邮箱</text>

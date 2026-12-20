@@ -1,5 +1,6 @@
 const api = require('../../utils/api')
 const storage = require('../../utils/storage')
+const http = require('../../utils/request')
 
 Page({
   data: {
@@ -103,6 +104,7 @@ Page({
   onSuccess(result) {
     storage.setToken(result.token)
     storage.setUser(result.user)
+    http.resetAuthRedirect()
     this.setData({ submitting: false })
     wx.showToast({ title: '登录成功', icon: 'success', duration: 1200 })
     setTimeout(() => {

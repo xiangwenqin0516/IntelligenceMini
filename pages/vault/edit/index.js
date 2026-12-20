@@ -25,8 +25,10 @@ Page({
   },
 
   onShow() {
-    // 从「应用管理」返回时刷新应用列表（可能新增了应用）
-    if (this.data.isEdit || this.data.apps.length) {
+    // 从「应用管理」返回时刷新应用列表（可能新增了应用）。
+    // 编辑态首次进入由 loadItem -> loadApps(it.appId) 负责；这里只在已有列表时刷新，
+    // 避免不带 keepAppId 的并发请求乱序把 appIndex 重置为 0。
+    if (this.data.apps.length) {
       this.loadApps()
     }
   },
@@ -113,8 +115,14 @@ Page({
 
     req
       .then(() => {
+        this.setData({ submitting: false })
         wx.showToast({ title: this.data.isEdit ? '已保存' : '已创建', icon: 'success' })
-        setTimeout(() => wx.navigateBack(), 600)
+        setTimeout(() => {
+          // 页面栈仅此一页（分享/扫码直达）时 navigateBack 会失败，回退到保管箱列表
+          wx.navigateBack({
+            fail: () => wx.switchTab({ url: '/pages/vault/list/index' }),
+          })
+        }, 600)
       })
       .catch(() => this.setData({ submitting: false }))
   },

@@ -113,7 +113,9 @@ Page({
     const confirmPassword = this.data.confirmPassword || ''
 
     if (!oldPassword) return wx.showToast({ title: '请输入当前密码', icon: 'none' })
-    if (newPassword.length < 6) return wx.showToast({ title: '新密码至少 6 位', icon: 'none' })
+    if (newPassword.length < 8 || newPassword.length > 64) {
+      return wx.showToast({ title: '新密码需 8-64 位', icon: 'none' })
+    }
     if (newPassword !== confirmPassword) return wx.showToast({ title: '两次输入不一致', icon: 'none' })
 
     this.setData({ pwdSubmitting: true })

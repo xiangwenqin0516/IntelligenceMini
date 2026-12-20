@@ -1,5 +1,6 @@
 const api = require('../../../utils/api')
 const storage = require('../../../utils/storage')
+const http = require('../../../utils/request')
 
 /**
  * 微信绑定页。
@@ -118,6 +119,7 @@ Page({
   onSuccess(result) {
     storage.setToken(result.token)
     storage.setUser(result.user)
+    http.resetAuthRedirect()
     this.setData({ submitting: false })
     wx.showToast({ title: '绑定成功', icon: 'success', duration: 1200 })
     setTimeout(() => {

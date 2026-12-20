@@ -136,8 +136,8 @@ Page({
     } else {
       const username = (form.username || '').trim()
       if (!username) return wx.showToast({ title: '请输入用户名', icon: 'none' })
-      if (!form.password || form.password.length < 6) {
-        return wx.showToast({ title: '密码至少 6 位', icon: 'none' })
+      if (!form.password || form.password.length < 8 || form.password.length > 64) {
+        return wx.showToast({ title: '密码需 8-64 位', icon: 'none' })
       }
       payload = {
         username,

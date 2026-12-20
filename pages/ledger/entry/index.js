@@ -293,6 +293,16 @@ Page({
       return wx.showToast({ title: '请选择类别', icon: 'none' })
     }
 
+    // 必填校验（与 pages/vehicle/record 保持一致）
+    for (var i = 0; i < this.data.metaFields.length; i++) {
+      const f = this.data.metaFields[i]
+      if (!f.required) continue
+      const v = f.value
+      if (v === undefined || v === null || v === '') {
+        return wx.showToast({ title: '请填写' + f.label, icon: 'none' })
+      }
+    }
+
     const meta = {}
     this.data.metaFields.forEach((f) => {
       if (f.value === '' || f.value === null || f.value === undefined) return

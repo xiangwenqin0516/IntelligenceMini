@@ -17,6 +17,17 @@ const config = require('../config/index')
  *   所以调用方要保证：明文已在本地缓存好，复制动作本身不依赖网络。
  */
 
+/** 待执行的剪贴板自动覆盖定时器句柄；新的复制会先取消旧的定时器 */
+var autoClearTimer = null
+
+/** 取消尚未执行的自动覆盖，避免旧定时器清掉新复制的内容 */
+function cancelAutoClear() {
+  if (autoClearTimer) {
+    clearTimeout(autoClearTimer)
+    autoClearTimer = null
+  }
+}
+
 /** 判断是不是隐私授权相关的错误 */
 function isPrivacyError(err) {
   if (!err) return false
@@ -49,6 +60,8 @@ function copy(text) {
   var value = text === undefined || text === null ? '' : String(text)
   return setClipboard(value).then(
     function () {
+      // 这是最新一次复制：取消此前待执行的自动覆盖
+      cancelAutoClear()
       return { ok: true }
     },
     function (err) {
@@ -90,7 +103,10 @@ function copyWithAutoClear(text, label) {
       }
 
       var ttl = config.CLIPBOARD_TTL
-      setTimeout(function () {
+      // 记录句柄：下一次复制会先清掉旧定时器，避免它提前清掉新复制的内容
+      cancelAutoClear()
+      autoClearTimer = setTimeout(function () {
+        autoClearTimer = null
         // 尽力而为：写入空串；某些平台不接受空串，再退一步写入一个空格
         wx.setClipboardData({
           data: '',

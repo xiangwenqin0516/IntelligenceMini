@@ -29,13 +29,17 @@ Page({
 
     this.setData({ vehicleId, id, isEdit: !!id })
 
-    this.loadCategories(defaultCode, id)
-    if (id) this.loadRecord(id)
-    else this.setData({ 'form.occurredAt': fmt.today() })
+    // 编辑态必须先等类别加载完成再回填记录，否则 categories 为空时类别会被错置为第 1 个
+    if (id) {
+      this.loadCategories(defaultCode, id).then(() => this.loadRecord(id))
+    } else {
+      this.loadCategories(defaultCode, id)
+      this.setData({ 'form.occurredAt': fmt.today() })
+    }
   },
 
   loadCategories(defaultCode, editingId) {
-    api.expense
+    return api.expense
       .listCategories()
       .then((cats) => {
         const categories = (cats || []).map((c) =>
@@ -218,8 +222,14 @@ Page({
 
     req
       .then(() => {
+        this.setData({ submitting: false })
         wx.showToast({ title: this.data.isEdit ? '已更新' : '已添加', icon: 'success' })
-        setTimeout(() => wx.navigateBack(), 600)
+        setTimeout(() => {
+          // 页面栈仅此一页（分享/扫码直达）时 navigateBack 会失败，回退到用车列表
+          wx.navigateBack({
+            fail: () => wx.switchTab({ url: '/pages/vehicle/list/index' }),
+          })
+        }, 600)
       })
       .catch(() => this.setData({ submitting: false }))
   },

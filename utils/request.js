@@ -2,6 +2,30 @@ const config = require('../config/index')
 const storage = require('./storage')
 
 /**
+ * 登录失效重定向锁：并发多个请求同时 401 时只跳一次登录页，
+ * 重定向期间忽略后续 401；登录成功后调用 resetAuthRedirect() 复位。
+ */
+var authRedirecting = false
+
+function resetAuthRedirect() {
+  authRedirecting = false
+}
+
+/** 统一处理 401：清 token + 去重跳登录 */
+function handleUnauthorized(options) {
+  storage.clearToken()
+  if ((options && options.skipAuthRedirect) || authRedirecting) return
+  authRedirecting = true
+  wx.reLaunch({
+    url: '/pages/login/index',
+    fail: function () {
+      // 跳转失败时复位，避免后续 401 永远不再跳登录
+      authRedirecting = false
+    },
+  })
+}
+
+/**
  * wx.request 封装。
  *
  * 与 Web 端 axios 拦截器保持同样的语义：
@@ -40,10 +64,7 @@ function request(options) {
 
         // HTTP 401：token 失效
         if (res.statusCode === 401) {
-          storage.clearToken()
-          if (!options.skipAuthRedirect) {
-            wx.reLaunch({ url: '/pages/login/index' })
-          }
+          handleUnauthorized(options)
           return reject(new Error('登录已失效，请重新登录'))
         }
 
@@ -146,6 +167,17 @@ function upload(url, filePath, name, fileName, options) {
       formData: opts.formData || {},
       header: header,
       success: function (res) {
+        // HTTP 401：token 失效（401 响应体通常不是 JSON，必须先判断状态码）
+        if (res.statusCode === 401) {
+          handleUnauthorized(opts)
+          return reject(new Error('登录已失效，请重新登录'))
+        }
+        if (res.statusCode >= 500) {
+          if (!opts.silent) {
+            wx.showToast({ title: '服务端错误，请稍后再试', icon: 'none' })
+          }
+          return reject(new Error('服务端错误'))
+        }
         var body = res.data
         try {
           body = typeof body === 'string' ? JSON.parse(body) : body
@@ -166,4 +198,4 @@ function upload(url, filePath, name, fileName, options) {
   })
 }
 
-module.exports = { request, get, post, put, del, upload }
+module.exports = { request, get, post, put, del, upload, resetAuthRedirect }

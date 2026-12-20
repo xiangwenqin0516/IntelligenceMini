@@ -50,7 +50,7 @@
 
       <view class="field" wx:if="{{!editing}}">
         <text class="field__label">密码<span class="req">*</span></text>
-        <input class="input" password value="{{form.password}}" bindinput="onFormInput" data-field="password" placeholder="至少 6 位" />
+        <input class="input" password value="{{form.password}}" bindinput="onFormInput" data-field="password" placeholder="8-64 位" maxlength="64" />
       </view>
 
       <view class="field">

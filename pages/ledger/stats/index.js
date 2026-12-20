@@ -25,10 +25,16 @@ Page({
   onLoad(options) {
     if (options && options.month) this.setData({ month: options.month })
     this.load()
+    // onLoad 后紧随的首次 onShow 不再重复请求
+    this._skipNextShow = true
   },
 
   onShow() {
-    if (this.data.monthLabel) this.load()
+    if (this._skipNextShow) {
+      this._skipNextShow = false
+      return
+    }
+    this.load()
   },
 
   load() {
@@ -43,13 +49,19 @@ Page({
         const expense = byCat.filter((c) => c.kind !== 'INCOME')
         const income = byCat.filter((c) => c.kind === 'INCOME')
 
-        const trend = (s.monthlyTrend || []).map((m) => ({
+        const monthly = s.monthlyTrend || []
+        // 全期最大值：所有月份共用同一基准，柱高跨月可比
+        let trendMax = 0
+        monthly.forEach((m) => {
+          trendMax = Math.max(trendMax, Number(m.income || 0), Number(m.expense || 0))
+        })
+        const trend = monthly.map((m) => ({
           month: m.month,
           label: String(m.month).replace(/^\d{4}-/, ''),
           incomeText: fmt.money(m.income),
           expenseText: fmt.money(m.expense),
-          expenseH: this.barH(Number(m.expense || 0), Number(m.income || 0)),
-          incomeH: this.barH(Number(m.income || 0), Number(m.expense || 0)),
+          expenseH: this.barH(Number(m.expense || 0), trendMax),
+          incomeH: this.barH(Number(m.income || 0), trendMax),
         }))
 
         this.setData({
@@ -87,15 +99,16 @@ Page({
             })
           ),
           trend: trend,
+          trendMax: trendMax,
         })
       })
       .catch(() => this.setData({ loading: false }))
   },
 
-  /** 相对同组最大值的高度百分比 */
-  barH(v, other) {
-    const max = Math.max(v, other, 1)
-    return Math.max(3, Math.round((v / max) * 100))
+  /** 相对全期最大值的高度百分比 */
+  barH(v, max) {
+    const base = Math.max(max, 1)
+    return Math.max(3, Math.round((v / base) * 100))
   },
 
   noop() {},
