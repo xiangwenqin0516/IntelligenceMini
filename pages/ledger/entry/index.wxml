@@ -52,8 +52,10 @@
       </view>
       <view class="lg-amount-card__value">
         <text class="lg-amount-card__symbol">¥</text>
-        <input class="lg-amount-card__input" type="digit" value="{{amount}}" bindinput="onAmountInput"
-          placeholder="0.00" placeholder-class="lg-amount-card__ph" />
+        <view class="lg-amount-card__box" style="width:{{amountWidth}}rpx">
+          <input class="lg-amount-card__input" type="digit" value="{{amount}}" bindinput="onAmountInput"
+            placeholder="0.00" placeholder-class="lg-amount-card__ph" />
+        </view>
       </view>
       <view class="row-wrap gap-s lg-quick">
         <view class="chip lg-quick__item" wx:for="{{quick}}" wx:key="*this"
@@ -63,19 +65,19 @@
 
     <!-- 数字键盘 -->
     <view class="lg-keypad">
-      <view class="lg-key lg-key--wide" bindtap="onKey" data-key="del">⌫</view>
+      <view class="lg-key" bindtap="onKey" data-key="1">1</view>
+      <view class="lg-key" bindtap="onKey" data-key="2">2</view>
+      <view class="lg-key" bindtap="onKey" data-key="3">3</view>
+      <view class="lg-key" bindtap="onKey" data-key="4">4</view>
+      <view class="lg-key" bindtap="onKey" data-key="5">5</view>
+      <view class="lg-key" bindtap="onKey" data-key="6">6</view>
       <view class="lg-key" bindtap="onKey" data-key="7">7</view>
       <view class="lg-key" bindtap="onKey" data-key="8">8</view>
       <view class="lg-key" bindtap="onKey" data-key="9">9</view>
       <view class="lg-key lg-key--wide" bindtap="onKey" data-key=".">.</view>
-      <view class="lg-key" bindtap="onKey" data-key="4">4</view>
-      <view class="lg-key" bindtap="onKey" data-key="5">5</view>
-      <view class="lg-key" bindtap="onKey" data-key="6">6</view>
-      <view class="lg-key lg-key--wide" bindtap="onNextStep">下一步</view>
-      <view class="lg-key" bindtap="onKey" data-key="1">1</view>
-      <view class="lg-key" bindtap="onKey" data-key="2">2</view>
-      <view class="lg-key" bindtap="onKey" data-key="3">3</view>
-      <view class="lg-key lg-key--wide" bindtap="onKey" data-key="0">0</view>
+      <view class="lg-key" bindtap="onKey" data-key="0">0</view>
+      <view class="lg-key lg-key--wide" bindtap="onKey" data-key="del">⌫</view>
+      <view class="lg-key lg-key--submit" bindtap="onNextStep">下一步</view>
     </view>
   </block>
 

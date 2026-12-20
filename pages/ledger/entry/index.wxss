@@ -102,23 +102,27 @@
 }
 .lg-amount-card__value {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: center;
-  gap: 8rpx;
+  gap: 10rpx;
   margin: 28rpx 0 24rpx;
+}
+.lg-amount-card__box {
+  height: 92rpx;
 }
 .lg-amount-card__symbol {
   font-size: 44rpx;
   font-weight: 600;
+  line-height: 1;
   color: rgba(0, 0, 0, 0.55);
 }
 .lg-amount-card__input {
+  width: 100%;
   font-size: 72rpx;
   font-weight: 600;
   line-height: 1.1;
   height: 92rpx;
-  width: 420rpx;
-  text-align: left;
+  text-align: center;
 }
 .lg-amount-card__ph { color: rgba(0, 0, 0, 0.2); }
 .lg-quick { justify-content: center; }
@@ -147,6 +151,13 @@
   border-color: #d6e4ff;
   color: #1677ff;
   font-size: 28rpx;
+}
+.lg-key--submit {
+  grid-column: span 3;
+  background: #1677ff;
+  border-color: #1677ff;
+  color: #fff;
+  font-size: 30rpx;
 }
 
 /* ---------- Step3 ---------- */

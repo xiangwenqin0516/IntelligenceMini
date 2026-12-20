@@ -12,6 +12,17 @@ const PAYMENTS = [
   { value: 'OTHER', label: '其他' },
 ]
 
+/**
+ * 按当前文本估算金额输入框宽度（rpx）。
+ * input 宽度必须跟随数字长度，否则「¥ + 数字」整组无法真正居中。
+ */
+function amountInputWidth(v) {
+  const s = String(v === undefined || v === null ? '' : v) || '0.00'
+  let w = 0
+  for (let i = 0; i < s.length; i++) w += s.charAt(i) === '.' ? 22 : 42
+  return Math.min(560, Math.max(80, Math.round(w + 8)))
+}
+
 /** 把类别的扩展字段 schema 转成模板可直接渲染的字段列表 */
 function fieldsOf(cat) {
   if (!cat) return []
@@ -50,6 +61,7 @@ Page({
     selectedCat: null,
     amount: '',
     amountText: '0.00',
+    amountWidth: 156,
     quick: QUICK,
     accounts: [],
     accountId: null,
@@ -124,6 +136,7 @@ Page({
           selectedCat: isTransfer ? null : cat,
           amount: String(e.amount),
           amountText: fmt.money(e.amount),
+          amountWidth: amountInputWidth(e.amount),
           accountId: e.accountId,
           transferAccountId: e.transferAccountId || null,
           paymentMethod: e.paymentMethod || 'WECHAT',
@@ -183,12 +196,20 @@ Page({
       if (v === '0') v = k
       else v = v + k
     }
-    this.setData({ amount: v, amountText: fmt.money(v === '' ? 0 : parseFloat(v)) })
+    this.setData({
+      amount: v,
+      amountText: fmt.money(v === '' ? 0 : parseFloat(v)),
+      amountWidth: amountInputWidth(v),
+    })
   },
 
   onQuickAmount(e) {
     const v = e.currentTarget.dataset.value
-    this.setData({ amount: String(v), amountText: fmt.money(v) })
+    this.setData({
+      amount: String(v),
+      amountText: fmt.money(v),
+      amountWidth: amountInputWidth(v),
+    })
   },
 
   onAmountInput(e) {
@@ -197,7 +218,11 @@ Page({
       const p = v.split('.')
       v = p[0] + (p[1] ? '.' + p[1].slice(0, 2) : '.')
     }
-    this.setData({ amount: v, amountText: fmt.money(v === '' ? 0 : parseFloat(v)) })
+    this.setData({
+      amount: v,
+      amountText: fmt.money(v === '' ? 0 : parseFloat(v)),
+      amountWidth: amountInputWidth(v),
+    })
   },
 
   onNextStep() {
