@@ -42,3 +42,13 @@
 .menu:last-child { border-bottom: none; }
 .menu__label { font-size: 28rpx; }
 .menu__arrow { color: rgba(0, 0, 0, 0.25); font-size: 34rpx; }
+.menu__sub {
+  display: block;
+  margin-top: 6rpx;
+  font-size: 22rpx;
+  color: rgba(0, 0, 0, 0.45);
+}
+.menu__action {
+  font-size: 26rpx;
+  color: #1677ff;
+}

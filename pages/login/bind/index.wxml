@@ -1,0 +1,86 @@
+<view class="page">
+  <view class="card">
+    <view class="card__title">绑定微信</view>
+    <text class="muted mb-l">当前微信号还没有关联任何账号，绑定后即可用微信一键登录。</text>
+
+    <!-- 双 tab -->
+    <view class="tabs">
+      <view
+        class="tabs__item tabs__item--bind {{tab === 'bind' ? 'tabs__item--on' : ''}}"
+        data-tab="bind"
+        bindtap="onSwitchTab"
+      >
+        已有账号
+      </view>
+      <view
+        class="tabs__item tabs__item--register {{tab === 'register' ? 'tabs__item--on' : ''}}"
+        data-tab="register"
+        bindtap="onSwitchTab"
+      >
+        注册新账号
+      </view>
+    </view>
+
+    <view class="field">
+      <text class="field__label">用户名<span class="req">*</span></text>
+      <input
+        class="input"
+        value="{{username}}"
+        bindinput="onInput"
+        data-field="username"
+        placeholder="{{tab === 'register' ? '3-50 位，字母数字下划线' : '请输入用户名'}}"
+      />
+    </view>
+
+    <view class="field">
+      <text class="field__label">密码<span class="req">*</span></text>
+      <input
+        class="input"
+        password
+        value="{{password}}"
+        bindinput="onInput"
+        data-field="password"
+        placeholder="{{tab === 'register' ? '8-64 位' : '请输入密码'}}"
+      />
+    </view>
+
+    <block wx:if="{{tab === 'register'}}">
+      <view class="field">
+        <text class="field__label">确认密码<span class="req">*</span></text>
+        <input
+          class="input"
+          password
+          value="{{confirmPassword}}"
+          bindinput="onInput"
+          data-field="confirmPassword"
+          placeholder="再输入一次"
+        />
+      </view>
+      <view class="field">
+        <text class="field__label">显示名称</text>
+        <input
+          class="input"
+          value="{{displayName}}"
+          bindinput="onInput"
+          data-field="displayName"
+          placeholder="可选，默认同用户名"
+        />
+      </view>
+    </block>
+
+    <button
+      class="btn btn--primary btn--block"
+      bindtap="onSubmit"
+      loading="{{submitting}}"
+      disabled="{{submitting}}"
+    >
+      {{tab === 'register' ? '注册并绑定' : '绑定并登录'}}
+    </button>
+
+    <text class="bind__error" wx:if="{{error}}">{{error}}</text>
+
+    <view class="bind__footer">
+      <text class="bind__link" bindtap="onGoLogin">返回登录页</text>
+    </view>
+  </view>
+</view>

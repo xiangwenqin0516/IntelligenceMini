@@ -1,6 +1,7 @@
 {
   "pages": [
     "pages/login/index",
+    "pages/login/bind/index",
     "pages/vault/list/index",
     "pages/vehicle/list/index",
     "pages/mine/index",

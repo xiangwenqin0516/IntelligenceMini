@@ -9,7 +9,7 @@
     <button class="btn btn--primary btn--block" bindtap="onWxLogin" loading="{{submitting}}" disabled="{{submitting}}">
       微信一键登录
     </button>
-    <text class="login__tip">首次使用会自动创建账号</text>
+    <text class="login__tip">首次使用需先绑定或注册账号</text>
 
     <view class="divider"></view>
 

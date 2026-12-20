@@ -9,16 +9,35 @@ const http = require('./request')
 // ====================== 认证 ======================
 const auth = {
   // 微信一键登录：传 wx.login 拿到的 code
-  wxLogin: (code) => http.post('/auth/wx-login', { code }, { skipAuthRedirect: true }),
+  // 未绑定微信时后端返回 1034（WX_NOT_BOUND），不再自动建号，需跳绑定页
+  wxLogin: (code) => http.post('/auth/wx-login', { code }, { skipAuthRedirect: true, silent: true }),
   // 把微信绑定到已有账号（校验用户名密码后绑定 openid）
   wxBind: (code, username, password) =>
-    http.post('/auth/wx-bind', { code, username, password }, { skipAuthRedirect: true }),
+    http.post('/auth/wx-bind', { code, username, password }, { skipAuthRedirect: true, silent: true }),
+  // 用微信注册新账号并绑定
+  wxRegister: (code, username, password, displayName) =>
+    http.post(
+      '/auth/wx-register',
+      { code, username, password, displayName },
+      { skipAuthRedirect: true, silent: true }
+    ),
   register: (data) => http.post('/auth/register', data, { skipAuthRedirect: true }),
   login: (username, password) =>
     http.post('/auth/login', { username, password }, { skipAuthRedirect: true }),
   me: () => http.get('/auth/me'),
   changePassword: (oldPassword, newPassword) =>
     http.post('/auth/change-password', { oldPassword, newPassword }),
+}
+
+// ====================== 账号安全（已登录态）======================
+const account = {
+  // 微信绑定状态：{ bound, wxBoundAt, canUnbind }，不含 openid
+  wxBinding: () => http.get('/account/wx-binding'),
+  // 把当前微信绑到当前账号（需当前密码 + 新取的 wx.login code）
+  wxBind: (code, password) =>
+    http.post('/account/wx-bind', { code, password }, { silent: true }),
+  // 解绑当前账号的微信（需当前密码）
+  wxUnbind: (password) => http.post('/account/wx-unbind', { password }, { silent: true }),
 }
 
 // ====================== 保管箱 ======================
@@ -135,4 +154,4 @@ const group = {
   removeMember: (groupId, userId) => http.del('/groups/' + groupId + '/members/' + userId),
 }
 
-module.exports = { auth, vault, vehicle, expense, ledger, user, group }
+module.exports = { auth, account, vault, vehicle, expense, ledger, user, group }

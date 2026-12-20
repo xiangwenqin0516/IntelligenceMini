@@ -14,10 +14,37 @@ Page({
     oldPassword: '',
     newPassword: '',
     confirmPassword: '',
+
+    // 微信绑定（账号安全）
+    wxLoaded: false,
+    wxBound: false,
+    wxBoundAt: '',
+    wxCanUnbind: false,
+    wxSheetVisible: false,
+    wxMode: 'bind', // bind | unbind
+    wxPassword: '',
+    wxSubmitting: false,
   },
 
   onShow() {
     this.refreshUser()
+    this.refreshWxBinding()
+  },
+
+  refreshWxBinding() {
+    api.account
+      .wxBinding()
+      .then((d) => {
+        this.setData({
+          wxLoaded: true,
+          wxBound: !!(d && d.bound),
+          wxBoundAt: d && d.wxBoundAt ? String(d.wxBoundAt).replace('T', ' ').slice(0, 16) : '',
+          wxCanUnbind: !!(d && d.canUnbind),
+        })
+      })
+      .catch(() => {
+        this.setData({ wxLoaded: true })
+      })
   },
 
   refreshUser() {
@@ -100,6 +127,94 @@ Page({
         this.setData({ pwdSubmitting: false })
         wx.showToast({ title: e.message || '修改失败', icon: 'none' })
       })
+  },
+
+  // ---------- 微信绑定 / 解绑 ----------
+  onOpenWxBind() {
+    this.setData({ wxSheetVisible: true, wxMode: 'bind', wxPassword: '' })
+  },
+
+  onOpenWxUnbind() {
+    if (!this.data.wxBound) return
+    this.setData({ wxSheetVisible: true, wxMode: 'unbind', wxPassword: '' })
+  },
+
+  onCloseWx() {
+    this.setData({ wxSheetVisible: false, wxPassword: '' })
+  },
+
+  onWxPwdInput(e) {
+    this.setData({ wxPassword: e.detail.value })
+  },
+
+  onSubmitWx() {
+    if (this.data.wxSubmitting) return
+    const password = this.data.wxPassword || ''
+    if (!password) {
+      return wx.showToast({ title: '请输入当前密码', icon: 'none' })
+    }
+
+    if (this.data.wxMode === 'unbind') {
+      this.setData({ wxSubmitting: true })
+      api.account
+        .wxUnbind(password)
+        .then(() => {
+          this.setData({ wxSubmitting: false, wxSheetVisible: false, wxPassword: '' })
+          wx.showToast({ title: '已解绑', icon: 'success' })
+          this.refreshWxBinding()
+        })
+        .catch((e) => {
+          this.setData({ wxSubmitting: false })
+          wx.showToast({ title: this.wxMessageOf(e), icon: 'none', duration: 2200 })
+        })
+      return
+    }
+
+    // 绑定：code 只能用一次且 5 分钟过期，提交时现取
+    this.setData({ wxSubmitting: true })
+    wx.login({
+      success: (res) => {
+        if (!res.code) {
+          this.setData({ wxSubmitting: false })
+          wx.showToast({ title: '未获取到微信登录凭证', icon: 'none' })
+          return
+        }
+        api.account
+          .wxBind(res.code, password)
+          .then(() => {
+            this.setData({ wxSubmitting: false, wxSheetVisible: false, wxPassword: '' })
+            wx.showToast({ title: '绑定成功', icon: 'success' })
+            this.refreshWxBinding()
+          })
+          .catch((e) => {
+            this.setData({ wxSubmitting: false })
+            wx.showToast({ title: this.wxMessageOf(e), icon: 'none', duration: 2200 })
+          })
+      },
+      fail: () => {
+        this.setData({ wxSubmitting: false })
+        wx.showToast({ title: '微信登录失败', icon: 'none' })
+      },
+    })
+  },
+
+  wxMessageOf(e) {
+    switch (e && e.code) {
+      case 1007:
+        return '当前密码不正确'
+      case 1032:
+        return '该微信已绑定到另一个账号'
+      case 1033:
+        return '当前账号已绑定另一个微信号，请先解绑'
+      case 1034:
+        return '当前账号未绑定微信'
+      case 1035:
+        return '操作过于频繁，请稍后再试'
+      case 1036:
+        return '账号没有可用密码，解绑后将无法登录'
+      default:
+        return (e && e.message) || '操作失败'
+    }
   },
 
   onLogout() {

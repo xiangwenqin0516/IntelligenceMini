@@ -63,7 +63,12 @@ function request(options) {
           if (!options.silent) {
             wx.showToast({ title: msg, icon: 'none', duration: 2200 })
           }
-          return reject(new Error(msg))
+          // 业务码必须带给调用方：例如 wx-login 未绑定要靠 1034 决定跳绑定页，
+          // 只靠 message 字符串判断既脆弱又无法国际化。
+          var bizErr = new Error(msg)
+          bizErr.code = body.code
+          bizErr.data = body.data
+          return reject(bizErr)
         }
 
         resolve(body)

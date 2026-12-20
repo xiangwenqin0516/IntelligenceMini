@@ -47,7 +47,15 @@ Page({
         api.auth
           .wxLogin(res.code)
           .then((r) => this.onSuccess(r))
-          .catch((e) => this.onFail(e.message || '微信登录失败'))
+          .catch((e) => {
+            // 1034 = 该微信还没绑定任何账号：不再自动建号，引导去绑定 / 注册
+            if (e && e.code === 1034) {
+              this.setData({ submitting: false, error: '' })
+              wx.navigateTo({ url: '/pages/login/bind/index' })
+              return
+            }
+            this.onFail(e.message || '微信登录失败')
+          })
       },
       fail: () => this.onFail('微信登录失败'),
     })

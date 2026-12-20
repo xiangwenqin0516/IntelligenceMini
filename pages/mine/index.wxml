@@ -28,6 +28,28 @@
     </view>
   </view>
 
+  <!-- 账号安全 -->
+  <view class="card">
+    <view class="card__title card__title--sm">账号安全</view>
+    <view class="menu" wx:if="{{wxLoaded && wxBound}}" bindtap="onOpenWxUnbind">
+      <view class="grow">
+        <text class="menu__label">微信已绑定</text>
+        <text class="menu__sub" wx:if="{{wxBoundAt}}">绑定于 {{wxBoundAt}}</text>
+      </view>
+      <text class="menu__action">解绑</text>
+    </view>
+    <view class="menu" wx:if="{{wxLoaded && !wxBound}}" bindtap="onOpenWxBind">
+      <view class="grow">
+        <text class="menu__label">微信未绑定</text>
+        <text class="menu__sub">绑定后可用微信一键登录</text>
+      </view>
+      <text class="menu__action">绑定</text>
+    </view>
+    <view class="menu" wx:if="{{!wxLoaded}}">
+      <text class="menu__label">微信绑定状态加载中…</text>
+    </view>
+  </view>
+
   <!-- 管理后台 -->
   <view class="card" wx:if="{{isAdmin}}">
     <view class="card__title card__title--sm">管理</view>
@@ -69,6 +91,39 @@
       </view>
       <button class="btn btn--primary btn--block" bindtap="onSubmitPwd" loading="{{pwdSubmitting}}" disabled="{{pwdSubmitting}}">
         保存
+      </button>
+    </view>
+  </view>
+
+  <!-- 微信绑定 / 解绑弹层 -->
+  <view class="mask" wx:if="{{wxSheetVisible}}" catchtouchmove="noop">
+    <view class="sheet">
+      <view class="sheet__title">
+        <text>{{wxMode === 'unbind' ? '解绑微信' : '绑定微信'}}</text>
+        <text class="sheet__close" bindtap="onCloseWx">✕</text>
+      </view>
+      <text class="muted mb-l">
+        {{wxMode === 'unbind'
+          ? '解绑后这个微信号将无法再一键登录本账号，需要用用户名密码登录。'
+          : '绑定后这个微信号即可免密登录本账号，请确认是本人操作。'}}
+      </text>
+      <view class="field">
+        <text class="field__label">当前密码<span class="req">*</span></text>
+        <input
+          class="input"
+          password
+          value="{{wxPassword}}"
+          bindinput="onWxPwdInput"
+          placeholder="请输入当前密码"
+        />
+      </view>
+      <button
+        class="btn {{wxMode === 'unbind' ? 'btn--danger' : 'btn--primary'}} btn--block"
+        bindtap="onSubmitWx"
+        loading="{{wxSubmitting}}"
+        disabled="{{wxSubmitting}}"
+      >
+        {{wxMode === 'unbind' ? '确认解绑' : '确认绑定'}}
       </button>
     </view>
   </view>
