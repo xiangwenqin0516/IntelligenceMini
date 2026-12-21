@@ -35,9 +35,16 @@ Page({
     api.vehicle
       .listVehicles()
       .then((list) => {
-        const vehicles = (list || []).map((v) =>
-          Object.assign({}, v, { fuelTypeLabel: LABEL_MAP[v.fuelType] || v.fuelType })
-        )
+        const vehicles = (list || []).map((v) => {
+          const electric = v.fuelType === 'ELECTRIC'
+          const cap = v.tankCapacityL
+          return Object.assign({}, v, {
+            fuelTypeLabel: LABEL_MAP[v.fuelType] || v.fuelType,
+            capacityText: cap || cap === 0
+              ? (electric ? '电池 ' : '油箱 ') + cap + (electric ? ' kWh' : ' L')
+              : '',
+          })
+        })
         this.setData({ vehicles, loading: false })
       })
       .catch(() => this.setData({ loading: false }))

@@ -49,7 +49,8 @@ Page({
           .wxLogin(res.code)
           .then((r) => this.onSuccess(r))
           .catch((e) => {
-            // 1034 = 该微信还没绑定任何账号：不再自动建号，引导去绑定 / 注册
+            // 1034 = 该微信还没绑定任何账号（旧后端才会返回）：引导去绑定 / 注册；
+            // 新后端已支持微信登录自动注册，正常走 then 分支
             if (e && e.code === 1034) {
               this.setData({ submitting: false, error: '' })
               wx.navigateTo({ url: '/pages/login/bind/index' })

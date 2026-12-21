@@ -48,29 +48,29 @@
 
         <view class="section" wx:if="{{chartBars.length > 1}}">
           <view class="section__title">月度花费趋势</view>
-          <view class="chart">
-            <view class="chart__plot" style="height: 240rpx;">
-              <view class="chart__col" wx:for="{{chartBars}}" wx:key="label">
-                <text class="chart__val">{{item.text}}</text>
-                <view class="chart__bar" style="height: {{item.height}}%;"></view>
+          <scroll-view class="vchart" scroll-x="true" scroll-into-view="{{chartAnchor}}" show-scrollbar="false">
+            <view class="vchart__track">
+              <view class="vchart__col" wx:for="{{chartBars}}" wx:key="label" id="col-{{index}}">
+                <text class="vchart__val">{{item.text}}</text>
+                <view class="vchart__bar" style="height: {{item.heightRpx}}rpx;"></view>
+                <text class="vchart__label">{{item.label}}</text>
               </view>
             </view>
-            <view class="chart__axis">
-              <view class="chart__axis-cell" wx:for="{{chartBars}}" wx:key="label">
-                <text class="chart__label">{{item.label}}</text>
-              </view>
-            </view>
-          </view>
+          </scroll-view>
         </view>
 
         <view class="section" wx:if="{{monthlyDetail.length}}">
           <view class="section__title">月度明细</view>
           <view class="month" wx:for="{{monthlyDetail}}" wx:key="month">
-            <text class="month__name">{{item.month}}</text>
-            <text class="month__total">¥ {{item.totalSpentText}}</text>
-            <view class="month__cats" wx:if="{{item.cats.length}}">
-              <text class="muted" wx:for="{{item.cats}}" wx:key="code" style="font-size:22rpx;">
-                {{item.name}} ¥{{item.text}}
+            <view class="month__head" data-index="{{index}}" bindtap="onToggleMonth">
+              <text class="month__name">{{item.month}}</text>
+              <text class="month__total">¥ {{item.totalSpentText}}</text>
+              <text class="month__arrow {{item.expanded ? 'month__arrow--open' : ''}}"
+                wx:if="{{item.cats.length}}">▸</text>
+            </view>
+            <view class="month__cats" wx:if="{{item.expanded && item.cats.length}}">
+              <text class="muted month__cat" wx:for="{{item.cats}}" wx:key="code" wx:for-item="c">
+                {{c.name}} ¥{{c.text}}
               </text>
             </view>
           </view>

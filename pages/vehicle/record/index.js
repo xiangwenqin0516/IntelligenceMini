@@ -1,11 +1,30 @@
 const api = require('../../../utils/api')
 const fmt = require('../../../utils/format')
 
+/** 电车：把「加油」类别及其扩展字段换成充电口径（kWh / 元每 kWh） */
+const EV_FUEL_FIELDS = {
+  volumeL: { label: '充电量', unit: 'kWh' },
+  pricePerL: { label: '单价', unit: '元/kWh' },
+  isFull: { label: '是否充满' },
+  station: { label: '充电站' },
+}
+
+function isEvFuel(code, isElectric) {
+  return isElectric && code === 'FUEL'
+}
+
+function evField(field) {
+  const patch = EV_FUEL_FIELDS[field.key]
+  return patch ? Object.assign({}, field, patch) : field
+}
+
 Page({
   data: {
     id: null,
     isEdit: false,
     vehicleId: null,
+    /** 车辆能源类型（ELECTRIC 时切换为充电口径） */
+    fuelType: '',
     categories: [],
     categoryIndex: 0,
     currentCategoryName: '',
@@ -29,22 +48,38 @@ Page({
 
     this.setData({ vehicleId, id, isEdit: !!id })
 
+    // 先拿车辆能源类型（电车要把「加油」字段换成充电口径），再加载类别
+    const ready = this.loadVehicle()
     // 编辑态必须先等类别加载完成再回填记录，否则 categories 为空时类别会被错置为第 1 个
     if (id) {
-      this.loadCategories(defaultCode, id).then(() => this.loadRecord(id))
+      ready.then(() => this.loadCategories(defaultCode, id)).then(() => this.loadRecord(id))
     } else {
-      this.loadCategories(defaultCode, id)
+      ready.then(() => this.loadCategories(defaultCode, id))
       this.setData({ 'form.occurredAt': fmt.today() })
     }
+  },
+
+  /** 读取车辆能源类型（失败不阻塞表单） */
+  loadVehicle() {
+    return api.vehicle
+      .getVehicle(this.data.vehicleId)
+      .then((v) => {
+        this.setData({ fuelType: (v && v.fuelType) || '' })
+      })
+      .catch(() => {})
   },
 
   loadCategories(defaultCode, editingId) {
     return api.expense
       .listCategories()
       .then((cats) => {
-        const categories = (cats || []).map((c) =>
-          Object.assign({}, c, { label: (c.icon || '') + ' ' + c.name })
-        )
+        const isElectric = this.data.fuelType === 'ELECTRIC'
+        const categories = (cats || []).map((c) => {
+          const ev = isEvFuel(c.code, isElectric)
+          return Object.assign({}, c, {
+            label: (ev ? '⚡' : c.icon || '') + ' ' + (ev ? '充电' : c.name),
+          })
+        })
         this.setData({ categories })
 
         if (editingId) return
@@ -99,6 +134,9 @@ Page({
       fields = []
     }
 
+    const ev = isEvFuel(cat.code, this.data.fuelType === 'ELECTRIC')
+    if (ev) fields = fields.map(evField)
+
     const prev = this.data.form.meta || {}
     const metaRows = fields.map((f) => {
       const raw = prev[f.key]
@@ -122,7 +160,7 @@ Page({
 
     this.setData({
       categoryIndex: index,
-      currentCategoryName: cat.name,
+      currentCategoryName: ev ? '充电' : cat.name,
       metaRows,
     })
   },

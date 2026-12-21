@@ -12,7 +12,7 @@
         <view class="row gap-s mt-s">
           <text class="tag">{{item.fuelTypeLabel}}</text>
           <text class="muted" style="font-size:22rpx;">{{item.recordCount}} 条记录</text>
-          <text class="muted" style="font-size:22rpx;" wx:if="{{item.tankCapacityL}}">油箱 {{item.tankCapacityL}}L</text>
+          <text class="muted" style="font-size:22rpx;" wx:if="{{item.capacityText}}">{{item.capacityText}}</text>
         </view>
       </view>
       <text class="veh__arrow">›</text>
@@ -75,7 +75,7 @@
       </view>
 
       <view class="field">
-        <text class="field__label">油箱容量 (L)</text>
+        <text class="field__label">{{fuelTypes[fuelIndex].value === 'ELECTRIC' ? '电池容量 (kWh)' : '油箱容量 (L)'}}</text>
         <input class="input" type="digit" value="{{form.tankCapacityL}}" bindinput="onFormInput" data-field="tankCapacityL" placeholder="可选" />
       </view>
 

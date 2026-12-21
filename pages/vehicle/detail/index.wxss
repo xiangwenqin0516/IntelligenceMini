@@ -41,6 +41,11 @@
   border-bottom: 1rpx solid #f4f5f7;
 }
 .month:last-child { border-bottom: none; }
+.month__head {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
 .month__name {
   font-size: 26rpx;
   color: rgba(0, 0, 0, 0.65);
@@ -48,14 +53,62 @@
 .month__total {
   font-size: 28rpx;
   font-weight: 600;
-  float: right;
+  margin-left: auto;
+}
+.month__arrow {
+  font-size: 22rpx;
+  color: rgba(0, 0, 0, 0.35);
+  transition: transform 0.15s;
+}
+.month__arrow--open {
+  transform: rotate(90deg);
 }
 .month__cats {
   display: flex;
   flex-wrap: wrap;
   gap: 16rpx;
+  margin-top: 10rpx;
+}
+.month__cat {
+  font-size: 22rpx;
+}
+
+/* 月度花费趋势：横向滚动 + 固定列宽，避免月份多时数值/月份标签重叠 */
+.vchart {
+  width: 100%;
+  white-space: nowrap;
+}
+.vchart__track {
+  display: inline-flex;
+  align-items: flex-end;
+  padding-bottom: 4rpx;
+}
+.vchart__col {
+  flex: 0 0 96rpx;
+  width: 96rpx;
+  height: 200rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+.vchart__val {
+  font-size: 18rpx;
+  line-height: 1.2;
+  color: rgba(0, 0, 0, 0.45);
+  margin-bottom: 4rpx;
+}
+.vchart__bar {
+  width: 40rpx;
+  min-height: 4rpx;
+  background: linear-gradient(180deg, #1677ff 0%, #69a9ff 100%);
+  border-radius: 6rpx 6rpx 0 0;
+}
+.vchart__label {
+  font-size: 18rpx;
+  line-height: 1.2;
+  color: rgba(0, 0, 0, 0.35);
   margin-top: 8rpx;
-  clear: both;
 }
 
 .exp {
