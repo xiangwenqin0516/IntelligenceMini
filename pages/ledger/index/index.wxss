@@ -1,6 +1,10 @@
 /* 记账本 · 账本首页 */
 
 /* ---------- 收支汇总 ---------- */
+.lg-summary {
+  display: flex;
+  align-items: flex-start;
+}
 .lg-summary__col {
   flex: 1;
   display: flex;

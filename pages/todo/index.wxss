@@ -31,11 +31,7 @@
 
 .td-filters {
   white-space: nowrap;
-  margin-bottom: 12rpx;
-}
-
-.td-links {
-  padding: 4rpx 8rpx 16rpx;
+  margin-bottom: 16rpx;
 }
 
 .td-item {

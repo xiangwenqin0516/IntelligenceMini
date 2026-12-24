@@ -7,19 +7,41 @@
   </view>
 
   <!-- 收支汇总 -->
-  <view class="card lg-summary">
-    <view class="lg-summary__col">
-      <text class="lg-summary__label">本月支出</text>
-      <text class="lg-summary__value lg-amt--out">¥ {{summary.expense}}</text>
-    </view>
-    <view class="lg-summary__col lg-summary__col--right">
-      <text class="lg-summary__label">本月收入</text>
-      <text class="lg-summary__value lg-amt--in">¥ {{summary.income}}</text>
+  <view class="card">
+    <view class="lg-summary">
+      <view class="lg-summary__col">
+        <text class="lg-summary__label">本月支出</text>
+        <text class="lg-summary__value lg-amt--out">¥ {{summary.expense}}</text>
+      </view>
+      <view class="lg-summary__col lg-summary__col--right">
+        <text class="lg-summary__label">本月收入</text>
+        <text class="lg-summary__value lg-amt--in">¥ {{summary.income}}</text>
+      </view>
     </view>
     <view class="divider"></view>
     <view class="row-between">
       <text class="muted">结余</text>
       <text class="strong lg-summary__balance">¥ {{summary.balance}}</text>
+    </view>
+  </view>
+
+  <!-- 快捷入口：图标平铺 -->
+  <view class="quickbar">
+    <view class="quick-item" hover-class="quick-item--tap" bindtap="onGoAccounts">
+      <text class="quick-item__icon">🏦</text>
+      <text class="quick-item__label">账户管理</text>
+    </view>
+    <view class="quick-item" hover-class="quick-item--tap" bindtap="onGoCategories">
+      <text class="quick-item__icon">🏷️</text>
+      <text class="quick-item__label">类别管理</text>
+    </view>
+    <view class="quick-item" hover-class="quick-item--tap" bindtap="onGoBills">
+      <text class="quick-item__icon">🔁</text>
+      <text class="quick-item__label">周期账单</text>
+    </view>
+    <view class="quick-item" hover-class="quick-item--tap" bindtap="onGoAsk">
+      <text class="quick-item__icon">🤖</text>
+      <text class="quick-item__label">AI 问账</text>
     </view>
   </view>
 
@@ -36,12 +58,6 @@
         <text class="lg-acc__balance {{item.negative ? 'lg-amt--out' : ''}}">¥ {{item.balanceText}}</text>
       </view>
     </scroll-view>
-    <view class="row row-wrap gap-m mt-m">
-      <text class="item__link" bindtap="onGoAccounts">管理账户 ›</text>
-      <text class="item__link" bindtap="onGoCategories">管理类别 ›</text>
-      <text class="item__link" bindtap="onGoBills">周期账单 ›</text>
-      <text class="item__link" bindtap="onGoAsk">AI 问账 ›</text>
-    </view>
   </view>
 
   <!-- 预算进度 -->

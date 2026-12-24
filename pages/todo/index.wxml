@@ -25,10 +25,24 @@
     </view>
   </scroll-view>
 
-  <!-- 管理入口 -->
-  <view class="row gap-m td-links">
-    <text class="item__link" bindtap="onGoBills">周期账单管理 ›</text>
-    <text class="item__link" bindtap="onGoMaintenance">保养计划管理 ›</text>
+  <!-- 管理入口：图标平铺 -->
+  <view class="quickbar">
+    <view class="quick-item" hover-class="quick-item--tap" bindtap="onGoBills">
+      <text class="quick-item__icon">🔁</text>
+      <text class="quick-item__label">周期账单</text>
+    </view>
+    <view class="quick-item" hover-class="quick-item--tap" bindtap="onGoMaintenance">
+      <text class="quick-item__icon">🔧</text>
+      <text class="quick-item__label">保养计划</text>
+    </view>
+    <view class="quick-item" hover-class="quick-item--tap" bindtap="onGoSubscriptions">
+      <text class="quick-item__icon">💳</text>
+      <text class="quick-item__label">订阅与会员</text>
+    </view>
+    <view class="quick-item" hover-class="quick-item--tap" bindtap="onGoDocs">
+      <text class="quick-item__icon">🪪</text>
+      <text class="quick-item__label">证件卡包</text>
+    </view>
   </view>
 
   <view class="loading" wx:if="{{loading}}">加载中…</view>
