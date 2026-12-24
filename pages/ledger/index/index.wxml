@@ -36,9 +36,10 @@
         <text class="lg-acc__balance {{item.negative ? 'lg-amt--out' : ''}}">¥ {{item.balanceText}}</text>
       </view>
     </scroll-view>
-    <view class="row gap-m mt-m">
+    <view class="row row-wrap gap-m mt-m">
       <text class="item__link" bindtap="onGoAccounts">管理账户 ›</text>
       <text class="item__link" bindtap="onGoCategories">管理类别 ›</text>
+      <text class="item__link" bindtap="onGoBills">周期账单 ›</text>
     </view>
   </view>
 
@@ -107,7 +108,10 @@
   </view>
 
   <view class="actionbar">
-    <button class="btn btn--primary btn--block" bindtap="onAddEntry">
+    <button class="btn btn--minor" bindtap="onQuickEntry">
+      <text class="btn__icon">📋</text><text>粘贴</text>
+    </button>
+    <button class="btn btn--primary btn--main" bindtap="onAddEntry">
       <text class="btn__icon">＋</text><text>记一笔</text>
     </button>
   </view>

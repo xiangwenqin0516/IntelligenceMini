@@ -20,7 +20,11 @@
     "pages/ledger/stats/index",
     "pages/ledger/categories/index",
     "pages/ledger/accounts/index",
-    "pages/ledger/budgets/index"
+    "pages/ledger/budgets/index",
+    "pages/todo/index",
+    "pages/ledger/bills/index",
+    "pages/ledger/quick/index",
+    "pages/vehicle/maintenance/index"
   ],
   "window": {
     "backgroundTextStyle": "dark",

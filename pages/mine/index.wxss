@@ -32,6 +32,22 @@
   color: rgba(255, 255, 255, 0.7);
 }
 
+.todo-entry__icon {
+  font-size: 40rpx;
+  line-height: 1;
+}
+.todo-entry__title {
+  display: block;
+  font-size: 30rpx;
+  font-weight: 600;
+}
+.todo-entry__sub {
+  display: block;
+  margin-top: 6rpx;
+  font-size: 22rpx;
+  color: rgba(0, 0, 0, 0.45);
+}
+
 .menu {
   display: flex;
   align-items: center;

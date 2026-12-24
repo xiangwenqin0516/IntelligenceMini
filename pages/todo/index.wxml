@@ -1,0 +1,133 @@
+<view class="page page--fixedbottom">
+  <!-- 摘要 -->
+  <view class="card td-summary">
+    <view class="td-summary__col">
+      <text class="td-summary__num td-summary__num--overdue">{{summary.overdue}}</text>
+      <text class="td-summary__label">已逾期</text>
+    </view>
+    <view class="td-summary__sep"></view>
+    <view class="td-summary__col">
+      <text class="td-summary__num td-summary__num--soon">{{summary.soon}}</text>
+      <text class="td-summary__label">即将到期</text>
+    </view>
+    <view class="td-summary__sep"></view>
+    <view class="td-summary__col">
+      <text class="td-summary__num">{{summary.total}}</text>
+      <text class="td-summary__label">待处理</text>
+    </view>
+  </view>
+
+  <!-- 筛选 -->
+  <scroll-view class="td-filters" scroll-x enable-flex>
+    <view class="chips">
+      <view class="chip {{filter === item.value ? 'chip--active' : ''}}" wx:for="{{filters}}" wx:key="value"
+        data-value="{{item.value}}" bindtap="onFilter">{{item.label}}</view>
+    </view>
+  </scroll-view>
+
+  <!-- 管理入口 -->
+  <view class="row gap-m td-links">
+    <text class="item__link" bindtap="onGoBills">周期账单管理 ›</text>
+    <text class="item__link" bindtap="onGoMaintenance">保养计划管理 ›</text>
+  </view>
+
+  <view class="loading" wx:if="{{loading}}">加载中…</view>
+
+  <block wx:elif="{{items.length}}">
+    <view class="td-item" wx:for="{{items}}" wx:key="key">
+      <view class="row gap-m">
+        <text class="td-item__icon">{{item.icon}}</text>
+        <view class="grow">
+          <view class="row gap-s">
+            <text class="td-item__title">{{item.title}}</text>
+            <text class="tag tag--red" wx:if="{{item.status === 'OVERDUE'}}">{{item.statusLabel}}</text>
+            <text class="tag tag--orange" wx:elif="{{item.status === 'SOON'}}">{{item.statusLabel}}</text>
+          </view>
+          <text class="td-item__sub" wx:if="{{item.subtitle}}">{{item.subtitle}}</text>
+          <view class="row row-wrap gap-s mt-s">
+            <text class="tag">{{item.sourceLabel}}</text>
+            <text class="muted" wx:if="{{item.dueDate}}">{{item.dueDate}}</text>
+            <text class="muted" wx:if="{{item.dayText}}">· {{item.dayText}}</text>
+          </view>
+
+          <view class="row row-wrap gap-m mt-m">
+            <text class="item__link" wx:if="{{item.canComplete}}" data-id="{{item.refId}}" bindtap="onCompleteTodo">完成</text>
+            <text class="item__link" wx:if="{{item.canConfirm}}" data-id="{{item.refId}}" bindtap="onConfirmBill">记一笔并推期</text>
+            <text class="item__link" wx:if="{{item.canDoneMaint}}" data-id="{{item.refId}}" bindtap="onDoneMaint">标记已保养</text>
+            <text class="item__link" wx:if="{{item.canEdit}}" data-id="{{item.refId}}" bindtap="onEditTodo">编辑</text>
+            <text class="item__link item__link--danger" wx:if="{{item.canDelete}}" data-id="{{item.refId}}" bindtap="onDeleteTodo">删除</text>
+            <text class="item__link" wx:if="{{item.canOpenVehicle}}" data-id="{{item.refId}}" bindtap="onOpenVehicle">查看车辆</text>
+            <text class="item__link" wx:if="{{item.canGoBills}}" bindtap="onGoBills">账单管理</text>
+            <text class="item__link" wx:if="{{item.canGoMaintenance}}" bindtap="onGoMaintenance">保养计划</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <view class="empty" wx:else>
+    <text class="empty__icon">📌</text>
+    <text class="empty__text">{{filter === 'DONE' ? '还没有已完成的待办' : '没有到期事项，轻松一下'}}</text>
+  </view>
+
+  <view class="actionbar">
+    <button class="btn btn--primary btn--block" bindtap="onOpenCreate">
+      <text class="btn__icon">＋</text><text>新建待办</text>
+    </button>
+  </view>
+
+  <!-- 新建 / 编辑手动待办 -->
+  <view class="mask" wx:if="{{sheetVisible}}" catchtouchmove="noop">
+    <view class="sheet">
+      <view class="sheet__title">
+        <text>{{editingId ? '编辑待办' : '新建待办'}}</text>
+        <text class="sheet__close" bindtap="onCloseSheet">✕</text>
+      </view>
+
+      <view class="field">
+        <text class="field__label">标题<span class="req">*</span></text>
+        <input class="input" value="{{form.title}}" bindinput="onFormInput" data-field="title"
+          placeholder="如：年检 / 换护照 / 续保" maxlength="100" />
+      </view>
+
+      <view class="field">
+        <text class="field__label">到期日<span class="req">*</span></text>
+        <picker mode="date" value="{{form.dueDate}}" start="2020-01-01" end="2099-12-31" bindchange="onDueDate">
+          <view class="picker"><text>{{form.dueDate}}</text><text>▾</text></view>
+        </picker>
+      </view>
+
+      <view class="field">
+        <text class="field__label">类别</text>
+        <picker mode="selector" range="{{categories}}" range-key="label" value="{{catIndex}}" bindchange="onCategory">
+          <view class="picker"><text>{{categories[catIndex].label}}</text><text>▾</text></view>
+        </picker>
+      </view>
+
+      <view class="field">
+        <text class="field__label">重复</text>
+        <picker mode="selector" range="{{repeats}}" range-key="label" value="{{repeatIndex}}" bindchange="onRepeat">
+          <view class="picker"><text>{{repeats[repeatIndex].label}}</text><text>▾</text></view>
+        </picker>
+        <text class="field__hint" wx:if="{{repeatIndex > 0}}">点「完成」时不会消失，而是把到期日推到下一个周期</text>
+      </view>
+
+      <view class="field">
+        <text class="field__label">提前提醒</text>
+        <picker mode="selector" range="{{reminds}}" range-key="label" value="{{remindIndex}}" bindchange="onRemind">
+          <view class="picker"><text>{{reminds[remindIndex].label}}</text><text>▾</text></view>
+        </picker>
+      </view>
+
+      <view class="field">
+        <text class="field__label">备注</text>
+        <textarea class="textarea" value="{{form.note}}" bindinput="onFormInput" data-field="note"
+          placeholder="可选" maxlength="500" />
+      </view>
+
+      <button class="btn btn--primary btn--block" bindtap="onSubmit" loading="{{submitting}}" disabled="{{submitting}}">
+        保存
+      </button>
+    </view>
+  </view>
+</view>

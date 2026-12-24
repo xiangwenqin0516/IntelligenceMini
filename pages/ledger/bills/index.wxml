@@ -1,0 +1,136 @@
+<view class="page page--fixedbottom">
+  <view class="loading" wx:if="{{loading}}">加载中…</view>
+
+  <block wx:elif="{{bills.length}}">
+    <view class="card bill" wx:for="{{bills}}" wx:key="id">
+      <view class="row-between">
+        <view class="row gap-s grow">
+          <text class="bill__icon">{{item.categoryIcon || '🔁'}}</text>
+          <view class="grow">
+            <view class="row gap-s">
+              <text class="bill__name strong">{{item.name}}</text>
+              <text class="tag tag--red" wx:if="{{item.status === 'OVERDUE'}}">{{item.statusText}}</text>
+              <text class="tag tag--orange" wx:elif="{{item.status === 'SOON'}}">{{item.statusText}}</text>
+              <text class="tag" wx:if="{{!item.enabled}}">已停用</text>
+            </view>
+            <text class="muted">{{item.categoryName}} · {{item.accountName}} · {{item.frequencyText}}</text>
+          </view>
+        </view>
+        <text class="bill__amount">¥ {{item.amountText}}</text>
+      </view>
+
+      <view class="row-between mt-m">
+        <view class="grow">
+          <text class="muted">下次到期 {{item.dueText}}</text>
+          <text class="bill__auto" wx:if="{{item.autoCreate}}">到点自动入账</text>
+          <text class="bill__auto bill__auto--manual" wx:else>到期需手动确认</text>
+        </view>
+        <text class="item__link" data-id="{{item.id}}" bindtap="onConfirm">记一笔</text>
+      </view>
+
+      <view class="row gap-m mt-m">
+        <text class="item__link" data-id="{{item.id}}" bindtap="onEdit">编辑</text>
+        <text class="item__link item__link--danger" data-id="{{item.id}}" bindtap="onDelete">删除</text>
+      </view>
+    </view>
+  </block>
+
+  <view class="empty" wx:else>
+    <text class="empty__icon">🔁</text>
+    <text class="empty__text">还没有周期账单，添加房租、会员、还款等固定支出</text>
+  </view>
+
+  <view class="actionbar">
+    <button class="btn btn--primary btn--block" bindtap="onOpenCreate">
+      <text class="btn__icon">＋</text><text>新建周期账单</text>
+    </button>
+  </view>
+
+  <!-- 新建 / 编辑 -->
+  <view class="mask" wx:if="{{sheetVisible}}" catchtouchmove="noop">
+    <view class="sheet">
+      <view class="sheet__title">
+        <text>{{editingId ? '编辑周期账单' : '新建周期账单'}}</text>
+        <text class="sheet__close" bindtap="onCloseSheet">✕</text>
+      </view>
+
+      <view class="field">
+        <text class="field__label">名称<span class="req">*</span></text>
+        <input class="input" value="{{form.name}}" bindinput="onFormInput" data-field="name"
+          placeholder="如：房租 / 视频会员 / 车贷" maxlength="100" />
+      </view>
+
+      <view class="field">
+        <text class="field__label">金额<span class="req">*</span></text>
+        <input class="input" type="digit" value="{{form.amount}}" bindinput="onFormInput" data-field="amount"
+          placeholder="如：2500" />
+      </view>
+
+      <view class="field">
+        <text class="field__label">类别<span class="req">*</span></text>
+        <picker mode="selector" range="{{cats}}" range-key="name" value="{{catIndex}}" bindchange="onCategory">
+          <view class="picker {{catIndex < 0 ? 'picker--placeholder' : ''}}">
+            <text>{{catIndex < 0 ? '请选择类别' : (cats[catIndex].icon || '') + ' ' + cats[catIndex].name}}</text><text>▾</text>
+          </view>
+        </picker>
+      </view>
+
+      <view class="field">
+        <text class="field__label">付款账户<span class="req">*</span></text>
+        <picker mode="selector" range="{{accounts}}" range-key="name" value="{{accIndex}}" bindchange="onAccount">
+          <view class="picker {{accIndex < 0 ? 'picker--placeholder' : ''}}">
+            <text>{{accIndex < 0 ? '请选择账户' : accounts[accIndex].name}}</text><text>▾</text>
+          </view>
+        </picker>
+      </view>
+
+      <view class="field">
+        <text class="field__label">周期<span class="req">*</span></text>
+        <picker mode="selector" range="{{freqs}}" range-key="label" value="{{freqIndex}}" bindchange="onFreq">
+          <view class="picker"><text>{{freqs[freqIndex].label}}</text><text>▾</text></view>
+        </picker>
+      </view>
+
+      <view class="field" wx:if="{{freqIndex === 1}}">
+        <text class="field__label">月份<span class="req">*</span></text>
+        <picker mode="selector" range="{{months}}" value="{{monthIndex}}" bindchange="onMonth">
+          <view class="picker"><text>{{months[monthIndex]}}</text><text>▾</text></view>
+        </picker>
+      </view>
+
+      <view class="field">
+        <text class="field__label">日期<span class="req">*</span></text>
+        <picker mode="selector" range="{{days}}" value="{{dayIndex}}" bindchange="onDay">
+          <view class="picker"><text>{{days[dayIndex]}}</text><text>▾</text></view>
+        </picker>
+        <text class="field__hint">遇到当月没有的日期（如 31 日）会自动取当月最后一天</text>
+      </view>
+
+      <view class="field">
+        <view class="row-between">
+          <text class="field__label" style="margin-bottom:0;">到点自动入账</text>
+          <switch checked="{{form.autoCreate}}" bindchange="onAutoCreate" color="#1677ff" style="transform:scale(0.8);" />
+        </view>
+        <text class="field__hint">开启后，打开记账本 / 待办时会自动补记到期账单</text>
+      </view>
+
+      <view class="field">
+        <view class="row-between">
+          <text class="field__label" style="margin-bottom:0;">启用</text>
+          <switch checked="{{form.enabled}}" bindchange="onEnabled" color="#1677ff" style="transform:scale(0.8);" />
+        </view>
+        <text class="field__hint">停用后不再提醒也不再自动入账</text>
+      </view>
+
+      <view class="field">
+        <text class="field__label">备注</text>
+        <textarea class="textarea" value="{{form.note}}" bindinput="onFormInput" data-field="note"
+          placeholder="可选，会写进流水备注" maxlength="200" />
+      </view>
+
+      <button class="btn btn--primary btn--block" bindtap="onSubmit" loading="{{submitting}}" disabled="{{submitting}}">
+        保存
+      </button>
+    </view>
+  </view>
+</view>

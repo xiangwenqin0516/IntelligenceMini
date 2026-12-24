@@ -72,6 +72,10 @@ Page({
     wx.navigateTo({ url: '/pages/vehicle/categories/index' })
   },
 
+  onGoMaintenance() {
+    wx.navigateTo({ url: '/pages/vehicle/maintenance/index' })
+  },
+
   /**
    * 高频操作：记一笔（油耗 / 车辆费用）。
    * 只有一辆车时直接进表单，多辆时先让用户选车。

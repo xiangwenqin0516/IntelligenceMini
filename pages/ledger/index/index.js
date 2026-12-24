@@ -115,6 +115,12 @@ Page({
   onAddEntry() {
     wx.navigateTo({ url: '/pages/ledger/entry/index' })
   },
+  onQuickEntry() {
+    wx.navigateTo({ url: '/pages/ledger/quick/index' })
+  },
+  onGoBills() {
+    wx.navigateTo({ url: '/pages/ledger/bills/index' })
+  },
   onGoStats() {
     wx.navigateTo({ url: '/pages/ledger/stats/index?month=' + this.data.month })
   },

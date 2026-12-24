@@ -12,6 +12,11 @@ Page({
 
     // 隐私授权弹窗（内联实现，不再依赖自定义组件）
     privacyVisible: false,
+
+    // TOTP 两步验证码（密钥在服务端，只下发验证码）
+    totp: null,
+    totpSeconds: 0,
+    totpPercent: 0,
   },
 
   onLoad(options) {
@@ -26,10 +31,20 @@ Page({
   },
 
   onUnload() {
+    this.stopTotp()
     const app = getApp()
     if (app.globalData && app.globalData.privacyDialogs) {
       app.globalData.privacyDialogs = app.globalData.privacyDialogs.filter((d) => d !== this)
     }
+  },
+
+  onHide() {
+    this.stopTotp()
+  },
+
+  onShow() {
+    // 从编辑页返回时可能刚配置/清除了 TOTP：静默重新拉一次（含 hasTotp）
+    if (this.data.id && this.data.item) this.load(true)
   },
 
   noop() {},
@@ -64,8 +79,8 @@ Page({
     })
   },
 
-  load() {
-    this.setData({ loading: true })
+  load(silent) {
+    if (!silent) this.setData({ loading: true })
     Promise.all([api.vault.getItem(this.data.id, false), api.vault.listApps()])
       .then((res) => {
         const it = res[0]
@@ -87,12 +102,69 @@ Page({
             revealed: !masked,
             url: it.url || '',
             notes: it.notes || '',
+            hasTotp: !!it.hasTotp,
             createdText: fmt.formatDateTime(it.createdAt),
             updatedText: fmt.formatDateTime(it.updatedAt),
           },
         })
+        this.refreshTotp()
       })
       .catch(() => this.setData({ loading: false }))
+  },
+
+  // ---------- TOTP 两步验证码 ----------
+  refreshTotp() {
+    this.stopTotp()
+    const item = this.data.item
+    if (!item || !item.hasTotp) {
+      this.setData({ totp: null, totpSeconds: 0, totpPercent: 0 })
+      return
+    }
+    this.fetchTotp()
+    this._totpTimer = setInterval(() => this.tickTotp(), 1000)
+  },
+
+  tickTotp() {
+    const left = (this.data.totpSeconds || 0) - 1
+    if (left <= 0) {
+      this.setData({ totpSeconds: 0, totpPercent: 0 })
+      this.fetchTotp()
+      return
+    }
+    const period = (this.data.totp && this.data.totp.period) || 30
+    this.setData({
+      totpSeconds: left,
+      totpPercent: Math.round((left / period) * 100),
+    })
+  },
+
+  fetchTotp() {
+    api.vault
+      .totpCode(this.data.id)
+      .then((r) => {
+        const period = Number((r && r.period) || 30)
+        const secs = Number((r && r.secondsRemaining) || 0)
+        this.setData({
+          totp: { code: (r && r.code) || '', period: period },
+          totpSeconds: secs,
+          totpPercent: Math.max(0, Math.min(100, Math.round((secs / period) * 100))),
+        })
+      })
+      .catch(() => {
+        this.stopTotp()
+        this.setData({ totp: null, totpSeconds: 0, totpPercent: 0 })
+      })
+  },
+
+  onRefreshTotp() {
+    this.refreshTotp()
+  },
+
+  stopTotp() {
+    if (this._totpTimer) {
+      clearInterval(this._totpTimer)
+      this._totpTimer = null
+    }
   },
 
   onToggleReveal() {

@@ -35,6 +35,10 @@
       <text class="menu__label">费用类别管理</text>
       <text class="menu__arrow">›</text>
     </view>
+    <view class="menu" bindtap="onGoMaintenance">
+      <text class="menu__label">保养计划</text>
+      <text class="menu__arrow">›</text>
+    </view>
   </view>
 
   <!-- 底部操作条：记一笔是高频操作（主），新增车辆是低频操作（次） -->

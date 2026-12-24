@@ -1,4 +1,5 @@
 const api = require('../../../utils/api')
+const passwordUtil = require('../../../utils/password')
 
 Page({
   data: {
@@ -9,8 +10,13 @@ Page({
     username: '',
     password: '',
     passwordVisible: false,
+    pwdLengths: [12, 16, 20, 24],
+    pwdLen: 16,
     url: '',
     notes: '',
+    // TOTP 两步验证
+    totpSecret: '',
+    hasTotp: false,
     submitting: false,
   },
 
@@ -60,6 +66,7 @@ Page({
           username: it.username,
           url: it.url || '',
           notes: it.notes || '',
+          hasTotp: !!it.hasTotp,
         })
         this.loadApps(it.appId)
       })
@@ -73,6 +80,47 @@ Page({
 
   onTogglePwdVisible() {
     this.setData({ passwordVisible: !this.data.passwordVisible })
+  },
+
+  // ---------- 生成强密码 ----------
+  onPickPwdLen(e) {
+    this.setData({ pwdLen: Number(e.currentTarget.dataset.len) })
+  },
+
+  onGeneratePassword() {
+    const pwd = passwordUtil.generate(this.data.pwdLen)
+    this.setData({ password: pwd, passwordVisible: true })
+    wx.showToast({ title: '已生成 ' + pwd.length + ' 位强密码', icon: 'none' })
+  },
+
+  // ---------- 清除两步验证 ----------
+  onClearTotp() {
+    if (!this.data.isEdit || !this.data.hasTotp) return
+    wx.showModal({
+      title: '清除两步验证？',
+      content: '清除后该条目不再显示验证码，稍后可用编辑保存重新配置',
+      confirmText: '清除',
+      confirmColor: '#cf1322',
+      success: (res) => {
+        if (!res.confirm) return
+        const apps = this.data.apps
+        if (!apps.length) return
+        const payload = {
+          appId: apps[this.data.appIndex].id,
+          username: (this.data.username || '').trim(),
+          url: (this.data.url || '').trim(),
+          notes: (this.data.notes || '').trim(),
+          totpSecret: '',
+        }
+        api.vault
+          .updateItem(this.data.id, payload)
+          .then(() => {
+            this.setData({ hasTotp: false, totpSecret: '' })
+            wx.showToast({ title: '已清除', icon: 'success' })
+          })
+          .catch(() => {})
+      },
+    })
   },
 
   onAppChange(e) {
@@ -107,6 +155,10 @@ Page({
       // 只有填了新密码才更新密码（后端 password 允许为空表示不改）
       payload.password = password
     }
+
+    // TOTP 密钥：只有填了内容才提交（留空 = 不改，后端 null 表示不动）
+    const totp = (this.data.totpSecret || '').trim()
+    if (totp) payload.totpSecret = totp
 
     this.setData({ submitting: true })
     const req = this.data.isEdit

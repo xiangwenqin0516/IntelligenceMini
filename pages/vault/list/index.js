@@ -95,6 +95,7 @@ Page({
             revealed: !masked,
             url: it.url || '',
             notes: it.notes || '',
+            hasTotp: !!it.hasTotp,
             updatedText: fmt.formatDateTime(it.updatedAt),
           }
         })

@@ -1,0 +1,117 @@
+<view class="page page--fixedbottom">
+  <view class="loading" wx:if="{{loading}}">加载中…</view>
+
+  <block wx:elif="{{plans.length}}">
+    <view class="card mp" wx:for="{{plans}}" wx:key="id">
+      <view class="row-between">
+        <view class="grow">
+          <view class="row gap-s">
+            <text class="mp__name strong">{{item.name}}</text>
+            <text class="tag tag--red" wx:if="{{item.status === 'OVERDUE'}}">{{item.statusText}}</text>
+            <text class="tag tag--orange" wx:elif="{{item.status === 'SOON'}}">{{item.statusText}}</text>
+            <text class="tag" wx:if="{{!item.enabled}}">已停用</text>
+          </view>
+          <text class="muted">{{item.vehicleName}} · {{item.intervalText}}</text>
+        </view>
+      </view>
+
+      <view class="divider"></view>
+
+      <view class="row-between">
+        <text class="muted">下次保养</text>
+        <text class="strong">{{item.nextText}}</text>
+      </view>
+      <view class="row-between mt-s" wx:if="{{item.kmText || item.daysText}}">
+        <text class="muted">{{item.currentText}}</text>
+        <text class="muted">{{item.kmText}}{{item.kmText && item.daysText ? ' · ' : ''}}{{item.daysText}}</text>
+      </view>
+      <view class="row-between mt-s">
+        <text class="muted">上次保养</text>
+        <text class="muted">{{item.lastText}}</text>
+      </view>
+
+      <view class="row gap-m mt-m">
+        <text class="item__link" data-id="{{item.id}}" bindtap="onDone">标记已保养</text>
+        <text class="item__link" data-id="{{item.id}}" bindtap="onEdit">编辑</text>
+        <text class="item__link item__link--danger" data-id="{{item.id}}" bindtap="onDelete">删除</text>
+      </view>
+    </view>
+  </block>
+
+  <view class="empty" wx:else>
+    <text class="empty__icon">🔧</text>
+    <text class="empty__text">还没有保养计划，添加「机油保养」「年检」等提醒</text>
+  </view>
+
+  <view class="actionbar">
+    <button class="btn btn--primary btn--block" bindtap="onOpenCreate">
+      <text class="btn__icon">＋</text><text>新建保养计划</text>
+    </button>
+  </view>
+
+  <!-- 新建 / 编辑 -->
+  <view class="mask" wx:if="{{sheetVisible}}" catchtouchmove="noop">
+    <view class="sheet">
+      <view class="sheet__title">
+        <text>{{editingId ? '编辑保养计划' : '新建保养计划'}}</text>
+        <text class="sheet__close" bindtap="onCloseSheet">✕</text>
+      </view>
+
+      <view class="field">
+        <text class="field__label">车辆<span class="req">*</span></text>
+        <picker mode="selector" range="{{vehicles}}" range-key="name" value="{{vehicleIndex}}" bindchange="onVehicle">
+          <view class="picker"><text>{{vehicles[vehicleIndex].name}}</text><text>▾</text></view>
+        </picker>
+      </view>
+
+      <view class="field">
+        <text class="field__label">项目名称<span class="req">*</span></text>
+        <input class="input" value="{{form.name}}" bindinput="onFormInput" data-field="name"
+          placeholder="如：机油保养 / 年检 / 换空调滤芯" maxlength="100" />
+      </view>
+
+      <view class="field">
+        <text class="field__label">里程间隔 (km)</text>
+        <input class="input" type="number" value="{{form.intervalKm}}" bindinput="onFormInput"
+          data-field="intervalKm" placeholder="如：10000" />
+      </view>
+
+      <view class="field">
+        <text class="field__label">时间间隔 (月)</text>
+        <input class="input" type="number" value="{{form.intervalMonths}}" bindinput="onFormInput"
+          data-field="intervalMonths" placeholder="如：12" />
+        <text class="field__hint">里程间隔与时间间隔至少填一个，谁先到就提醒</text>
+      </view>
+
+      <view class="field">
+        <text class="field__label">上次保养日期</text>
+        <picker mode="date" value="{{form.lastServiceDate}}" start="2000-01-01" end="2099-12-31" bindchange="onLastDate">
+          <view class="picker"><text>{{form.lastServiceDate}}</text><text>▾</text></view>
+        </picker>
+      </view>
+
+      <view class="field">
+        <text class="field__label">上次保养里程 (km)</text>
+        <input class="input" type="number" value="{{form.lastServiceOdometer}}" bindinput="onFormInput"
+          data-field="lastServiceOdometer" placeholder="留空则取该车当前里程" />
+      </view>
+
+      <view class="field">
+        <view class="row-between">
+          <text class="field__label" style="margin-bottom:0;">启用</text>
+          <switch checked="{{form.enabled}}" bindchange="onEnabled" color="#1677ff" style="transform:scale(0.8);" />
+        </view>
+      </view>
+
+      <view class="field">
+        <text class="field__label">备注</text>
+        <textarea class="textarea" value="{{form.note}}" bindinput="onFormInput" data-field="note"
+          placeholder="可选" maxlength="200" />
+      </view>
+
+      <button class="btn btn--primary btn--block" bindtap="onSubmit" loading="{{submitting}}" disabled="{{submitting}}">
+        保存
+      </button>
+    </view>
+  </view>
+</view>

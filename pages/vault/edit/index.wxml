@@ -30,7 +30,37 @@
         />
         <text class="btn btn--sm" bindtap="onTogglePwdVisible">{{passwordVisible ? '隐藏' : '显示'}}</text>
       </view>
+      <view class="row-between mt-s">
+        <view class="row gap-s">
+          <text class="gen-pwd__label">长度</text>
+          <text
+            class="chip gen-pwd__chip {{pwdLen === item ? 'chip--active' : ''}}"
+            wx:for="{{pwdLengths}}"
+            wx:key="*this"
+            data-len="{{item}}"
+            bindtap="onPickPwdLen"
+          >{{item}}</text>
+        </view>
+        <text class="item__link" bindtap="onGeneratePassword">生成强密码</text>
+      </view>
       <text class="field__hint" wx:if="{{isEdit}}">留空表示不修改密码</text>
+    </view>
+
+    <view class="field">
+      <view class="row-between">
+        <text class="field__label">两步验证 (TOTP) 密钥</text>
+        <text class="item__link item__link--danger" wx:if="{{isEdit && hasTotp}}" bindtap="onClearTotp">清除</text>
+      </view>
+      <textarea
+        class="textarea"
+        value="{{totpSecret}}"
+        bindinput="onInput"
+        data-field="totpSecret"
+        placeholder="{{isEdit && hasTotp ? '已配置，留空表示不修改' : '粘贴 Base32 密钥或 otpauth:// 链接（可选）'}}"
+        maxlength="512"
+      />
+      <text class="field__hint" wx:if="{{isEdit && hasTotp}}">已配置两步验证，密钥不会回显；留空保存不会改动它</text>
+      <text class="field__hint" wx:else>配置后，在详情页可直接查看 6 位验证码（30 秒刷新）</text>
     </view>
 
     <view class="field">

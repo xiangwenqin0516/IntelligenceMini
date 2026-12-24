@@ -24,11 +24,41 @@ Page({
     wxMode: 'bind', // bind | unbind
     wxPassword: '',
     wxSubmitting: false,
+
+    // 待办 / 到期清单摘要
+    todoSummary: { overdue: 0, soon: 0, total: 0 },
+    todoSub: '查看待办与到期事项',
   },
 
   onShow() {
     this.refreshUser()
     this.refreshWxBinding()
+    this.refreshTodoSummary()
+  },
+
+  refreshTodoSummary() {
+    api.todo
+      .board({ silent: true })
+      .then((d) => {
+        const s = (d && d.summary) || {}
+        const overdue = s.overdue || 0
+        const soon = s.soon || 0
+        const total = s.total || 0
+        let sub = '查看待办与到期事项'
+        if (total === 0) sub = '暂无到期事项'
+        else if (overdue > 0) sub = '有 ' + overdue + ' 项已逾期'
+        else if (soon > 0) sub = soon + ' 项即将到期'
+        else sub = '共 ' + total + ' 项待办'
+        this.setData({
+          todoSummary: { overdue: overdue, soon: soon, total: total },
+          todoSub: sub,
+        })
+      })
+      .catch(() => {})
+  },
+
+  onGoTodo() {
+    wx.navigateTo({ url: '/pages/todo/index' })
   },
 
   refreshWxBinding() {

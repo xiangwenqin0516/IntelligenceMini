@@ -1,0 +1,25 @@
+/* 记账本 · 周期账单 */
+
+.bill__icon {
+  font-size: 40rpx;
+  line-height: 1;
+  flex: none;
+}
+.bill__name {
+  font-size: 30rpx;
+}
+.bill__amount {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #cf1322;
+  flex: none;
+}
+.bill__auto {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 22rpx;
+  color: #389e0d;
+}
+.bill__auto--manual {
+  color: #d46b08;
+}

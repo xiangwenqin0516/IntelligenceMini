@@ -1,1 +1,10 @@
 /* 复用全局表单样式 */
+
+.gen-pwd__label {
+  font-size: 24rpx;
+  color: rgba(0, 0, 0, 0.45);
+}
+.gen-pwd__chip {
+  padding: 6rpx 18rpx;
+  font-size: 24rpx;
+}

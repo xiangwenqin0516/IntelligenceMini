@@ -26,6 +26,19 @@
         <text class="detail__btn" bindtap="onCopyPassword">复制</text>
       </view>
 
+      <view class="detail__row" wx:if="{{item.hasTotp}}">
+        <text class="detail__label">验证码</text>
+        <text class="detail__value mono grow totp__code">{{totp && totp.code ? totp.code : '------'}}</text>
+        <text class="detail__btn" wx:if="{{totp && totp.code}}" data-text="{{totp.code}}" bindtap="onCopy">复制</text>
+      </view>
+      <view class="totp__bar" wx:if="{{item.hasTotp}}">
+        <view class="totp__fill" style="width:{{totpPercent}}%;"></view>
+      </view>
+      <view class="row-between totp__meta" wx:if="{{item.hasTotp}}">
+        <text class="muted">{{totp && totp.code ? totpSeconds + ' 秒后换新码' : '验证码获取失败'}}</text>
+        <text class="item__link" bindtap="onRefreshTotp">刷新</text>
+      </view>
+
       <view class="detail__row" wx:if="{{item.url}}">
         <text class="detail__label">网址</text>
         <text class="detail__value grow ellipsis">{{item.url}}</text>

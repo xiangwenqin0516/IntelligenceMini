@@ -1,0 +1,91 @@
+<view class="page page--fixedbottom">
+  <!-- 第一段：粘贴文本 -->
+  <view class="card">
+    <view class="card__title card__title--sm">粘贴一句话</view>
+    <textarea
+      class="textarea"
+      value="{{text}}"
+      bindinput="onText"
+      placeholder="例如：午饭 35 微信 / 打车去机场 68 支付宝 / 昨天超市买菜 120"
+      maxlength="500"
+    />
+    <button class="btn btn--primary btn--block mt-m" bindtap="onParse" loading="{{parsing}}" disabled="{{parsing}}">
+      {{parsed ? '重新解析' : '解析'}}
+    </button>
+    <text class="field__hint">优先用模型理解自然语言，失败时退回本地关键词规则</text>
+  </view>
+
+  <!-- 解析结果（可改） -->
+  <block wx:if="{{parsed}}">
+    <view class="card">
+      <view class="row-between mb-m">
+        <text class="card__title card__title--sm" style="margin-bottom:0;">解析结果</text>
+        <text class="tag {{llm ? 'tag--blue' : ''}}">{{llm ? '模型解析' : '本地规则'}}</text>
+      </view>
+
+      <view class="field">
+        <text class="field__label">金额<span class="req">*</span></text>
+        <input class="input" type="digit" value="{{amount}}" bindinput="onAmount" placeholder="0.00" />
+      </view>
+
+      <view class="field">
+        <text class="field__label">类别<span class="req">*</span></text>
+        <picker mode="selector" range="{{cats}}" range-key="label" value="{{catIndex}}" bindchange="onCategory">
+          <view class="picker {{catIndex < 0 ? 'picker--placeholder' : ''}}">
+            <text>{{catIndex < 0 ? '请选择类别' : cats[catIndex].label}}</text><text>▾</text>
+          </view>
+        </picker>
+      </view>
+
+      <view class="field">
+        <text class="field__label">账户<span class="req">*</span></text>
+        <picker mode="selector" range="{{accounts}}" range-key="name" value="{{accIndex}}" bindchange="onAccount">
+          <view class="picker {{accIndex < 0 ? 'picker--placeholder' : ''}}">
+            <text>{{accIndex < 0 ? '请选择账户' : accounts[accIndex].name}}</text><text>▾</text>
+          </view>
+        </picker>
+      </view>
+
+      <view class="field">
+        <text class="field__label">支付方式</text>
+        <view class="row row-wrap gap-s">
+          <view
+            class="chip {{paymentMethod === item.value ? 'chip--active' : ''}}"
+            wx:for="{{payments}}"
+            wx:key="value"
+            data-value="{{item.value}}"
+            bindtap="onPayment"
+          >{{item.label}}</view>
+        </view>
+      </view>
+
+      <view class="field">
+        <text class="field__label">日期</text>
+        <picker mode="date" value="{{date}}" start="2020-01-01" end="2099-12-31" bindchange="onDate">
+          <view class="picker"><text>{{date}}</text><text>▾</text></view>
+        </picker>
+      </view>
+
+      <view class="field">
+        <text class="field__label">说明</text>
+        <input class="input" value="{{description}}" bindinput="onDescription" placeholder="可选" maxlength="200" />
+      </view>
+
+      <view class="field">
+        <text class="field__label">商户</text>
+        <input class="input" value="{{merchant}}" bindinput="onMerchant" placeholder="可选" maxlength="100" />
+      </view>
+    </view>
+  </block>
+
+  <view class="empty" wx:else>
+    <text class="empty__icon">📋</text>
+    <text class="empty__text">粘贴一句话，自动识别金额、类别和账户</text>
+  </view>
+
+  <view class="actionbar" wx:if="{{parsed}}">
+    <button class="btn btn--primary btn--block" bindtap="onSubmit" loading="{{submitting}}" disabled="{{submitting}}">
+      记一笔
+    </button>
+  </view>
+</view>

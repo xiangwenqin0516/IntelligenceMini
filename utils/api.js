@@ -60,6 +60,9 @@ const vault = {
   // silent: 失败原因统一由页面用错误框展示（模型报错信息可能很长，toast 放不下）
   parseTextImport: (text, source) => http.post('/vault/import/text', { text, source }, { silent: true }),
   commitImport: (items) => http.post('/vault/import/commit', { items }),
+
+  // TOTP 两步验证：返回 { code, secondsRemaining, period }（密钥不下发）
+  totpCode: (id) => http.get('/vault/items/' + id + '/totp', null, { silent: true }),
 }
 
 // ====================== 车辆 / 油耗 ======================
@@ -128,6 +131,39 @@ const ledger = {
   createBudget: (data) => http.post('/ledger/budgets', data),
   updateBudget: (id, data) => http.put('/ledger/budgets/' + id, data),
   deleteBudget: (id) => http.del('/ledger/budgets/' + id),
+
+  // 粘贴一句话解析（LLM 优先，失败退本地关键词规则；错误由页面自己展示）
+  quickParse: (text) => http.post('/ledger/quick-parse', { text }, { silent: true }),
+}
+
+// ====================== 待办 / 到期清单 ======================
+// board 聚合了 手动待办 + 周期账单 + 车辆保险到期 + 保养计划
+const todo = {
+  // opts 可传 { silent: true }：如「我的」页只要摘要，失败不该弹错
+  board: (opts) => http.get('/todos/board', null, opts || {}),
+  list: () => http.get('/todos'),
+  create: (data) => http.post('/todos', data),
+  update: (id, data) => http.put('/todos/' + id, data),
+  complete: (id) => http.post('/todos/' + id + '/complete'),
+  remove: (id) => http.del('/todos/' + id),
+}
+
+// ====================== 周期账单 ======================
+const recurringBill = {
+  list: () => http.get('/recurring-bills'),
+  create: (data) => http.post('/recurring-bills', data),
+  update: (id, data) => http.put('/recurring-bills/' + id, data),
+  remove: (id) => http.del('/recurring-bills/' + id),
+  confirm: (id) => http.post('/recurring-bills/' + id + '/confirm'),
+}
+
+// ====================== 车辆保养计划 ======================
+const maintenance = {
+  list: () => http.get('/maintenance-plans'),
+  create: (data) => http.post('/maintenance-plans', data),
+  update: (id, data) => http.put('/maintenance-plans/' + id, data),
+  remove: (id) => http.del('/maintenance-plans/' + id),
+  done: (id) => http.post('/maintenance-plans/' + id + '/done'),
 }
 
 // ====================== 用户管理（ADMIN）======================
@@ -154,4 +190,16 @@ const group = {
   removeMember: (groupId, userId) => http.del('/groups/' + groupId + '/members/' + userId),
 }
 
-module.exports = { auth, account, vault, vehicle, expense, ledger, user, group }
+module.exports = {
+  auth,
+  account,
+  vault,
+  vehicle,
+  expense,
+  ledger,
+  todo,
+  recurringBill,
+  maintenance,
+  user,
+  group,
+}
