@@ -1,0 +1,58 @@
+/* 记账本 · 订阅与会员 */
+
+/* ---------- 顶部统计 ---------- */
+.sub-summary {
+  display: flex;
+  align-items: center;
+}
+.sub-summary__col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6rpx;
+}
+.sub-summary__num {
+  font-size: 34rpx;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.sub-summary__num--soon {
+  color: #d46b08;
+}
+.sub-summary__label {
+  font-size: 22rpx;
+  color: rgba(0, 0, 0, 0.45);
+}
+.sub-summary__sep {
+  flex: none;
+  width: 1rpx;
+  height: 48rpx;
+  background: #f0f1f3;
+}
+
+/* ---------- 订阅卡片 ---------- */
+.sub-item__name {
+  font-size: 30rpx;
+  min-width: 0;
+}
+.sub-item__amount {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #cf1322;
+  flex: none;
+}
+.sub-item__yearly {
+  font-size: 22rpx;
+  color: rgba(0, 0, 0, 0.45);
+}
+.sub-item__auto {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 22rpx;
+  color: #389e0d;
+}
+.sub-item__auto--manual {
+  color: #d46b08;
+}

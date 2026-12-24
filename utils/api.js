@@ -134,6 +134,33 @@ const ledger = {
 
   // 粘贴一句话解析（LLM 优先，失败退本地关键词规则；错误由页面自己展示）
   quickParse: (text) => http.post('/ledger/quick-parse', { text }, { silent: true }),
+  // 识别支付截图：multipart 字段名 image → { ocrText, parsed }（parsed 与 quickParse 同构）
+  quickParseImage: (filePath) =>
+    http.upload('/ledger/quick-parse-image', filePath, 'image', 'shot.jpg', { silent: true }),
+  // AI 问账：{ question } → { question, answer, from, to, totalIncome, totalExpense, balance, count }
+  ask: (question) => http.post('/ledger/ask', { question }, { silent: true }),
+  // 周报 / 月报：date 为空时后端按今天算（http.get 会跳过空参数）
+  report: (period, date) => http.get('/ledger/report', { period, date }, { silent: true }),
+}
+
+// ====================== 订阅与会员 ======================
+const subscription = {
+  list: () => http.get('/subscriptions'),
+  create: (data) => http.post('/subscriptions', data),
+  update: (id, data) => http.put('/subscriptions/' + id, data),
+  // 已续费：后端把下次续费日推到下一期，返回更新后的项
+  renew: (id) => http.post('/subscriptions/' + id + '/renew'),
+  remove: (id) => http.del('/subscriptions/' + id),
+}
+
+// ====================== 证件卡包 ======================
+const docs = {
+  list: () => http.get('/doc-cards'),
+  create: (data) => http.post('/doc-cards', data),
+  update: (id, data) => http.put('/doc-cards/' + id, data),
+  // 查看明文号码 → { number }；错误由页面自己 toast 展示
+  reveal: (id) => http.get('/doc-cards/' + id + '/reveal', null, { silent: true }),
+  remove: (id) => http.del('/doc-cards/' + id),
 }
 
 // ====================== 待办 / 到期清单 ======================
@@ -199,6 +226,8 @@ module.exports = {
   ledger,
   todo,
   recurringBill,
+  subscription,
+  docs,
   maintenance,
   user,
   group,

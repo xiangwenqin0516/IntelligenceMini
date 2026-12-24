@@ -13,6 +13,28 @@
       {{parsed ? '重新解析' : '解析'}}
     </button>
     <text class="field__hint">优先用模型理解自然语言，失败时退回本地关键词规则</text>
+
+    <!-- 支付截图识别 / 语音记账 -->
+    <view class="row gap-m mt-m">
+      <button class="btn btn--block grow" bindtap="onParseImage" disabled="{{parsingImage || parsing}}">
+        <text class="btn__icon">📷</text><text>{{parsingImage ? '识别中…' : '识别支付截图'}}</text>
+      </button>
+      <button
+        class="btn btn--block grow {{recording ? 'btn--recording' : ''}}"
+        wx:if="{{voiceAvailable}}"
+        bindtap="onToggleVoice"
+        disabled="{{parsing || parsingImage}}"
+      >
+        <text class="btn__icon">🎤</text><text>{{recording ? '停止' : '语音记账'}}</text>
+      </button>
+    </view>
+    <text class="field__hint" wx:if="{{!voiceAvailable}}">当前环境不支持语音记账，请改用文字输入</text>
+
+    <!-- 截图识别出的文字 -->
+    <view class="quick-ocr" wx:if="{{showOcr}}">
+      <text class="muted">识别文字：</text>
+      <text class="muted pre-wrap">{{ocrText}}</text>
+    </view>
   </view>
 
   <!-- 解析结果（可改） -->

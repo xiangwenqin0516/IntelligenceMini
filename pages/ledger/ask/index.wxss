@@ -1,0 +1,56 @@
+/* 记账本 · AI 问账 */
+
+.ask-answer {
+  display: block;
+  font-size: 28rpx;
+  line-height: 1.7;
+  color: #1f2329;
+}
+
+/* 2×2 指标网格 */
+.ask-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.ask-avg {
+  display: block;
+  margin-top: 16rpx;
+}
+
+/* Top 类别排行 */
+.ask-rank {
+  padding: 16rpx 0;
+  border-bottom: 1rpx solid #f0f1f3;
+}
+.ask-rank:last-child {
+  border-bottom: none;
+}
+.ask-rank__name {
+  flex: 1;
+  min-width: 0;
+  font-size: 26rpx;
+  font-weight: 500;
+}
+.ask-rank__amt {
+  flex: none;
+  margin-left: 16rpx;
+  font-size: 26rpx;
+  font-weight: 600;
+}
+.ask-rank__bar {
+  height: 10rpx;
+  border-radius: 999rpx;
+  background: #f0f2f5;
+  overflow: hidden;
+  margin-top: 10rpx;
+}
+.ask-rank__fill {
+  height: 100%;
+  border-radius: 999rpx;
+  background: linear-gradient(90deg, #69b1ff 0%, #1677ff 100%);
+}
+
+.ask-gen {
+  display: block;
+  margin-top: 16rpx;
+}

@@ -1,0 +1,151 @@
+<view class="page page--fixedbottom">
+  <!-- 顶部统计 -->
+  <view class="card sub-summary">
+    <view class="sub-summary__col">
+      <text class="sub-summary__num">{{summary.count}}</text>
+      <text class="sub-summary__label">订阅数</text>
+    </view>
+    <view class="sub-summary__sep"></view>
+    <view class="sub-summary__col">
+      <text class="sub-summary__num">¥ {{summary.yearly}}</text>
+      <text class="sub-summary__label">年化合计</text>
+    </view>
+    <view class="sub-summary__sep"></view>
+    <view class="sub-summary__col">
+      <text class="sub-summary__num sub-summary__num--soon">{{summary.soon}}</text>
+      <text class="sub-summary__label">即将到期</text>
+    </view>
+  </view>
+
+  <view class="loading" wx:if="{{loading}}">加载中…</view>
+
+  <block wx:elif="{{list.length}}">
+    <view class="card sub-item" wx:for="{{list}}" wx:key="id">
+      <view class="row-between">
+        <view class="row gap-s grow">
+          <text class="sub-item__name strong ellipsis">{{item.name}}</text>
+          <text class="tag tag--red" wx:if="{{item.status === 'OVERDUE'}}">{{item.statusText}}</text>
+          <text class="tag tag--orange" wx:elif="{{item.status === 'SOON'}}">{{item.statusText}}</text>
+          <text class="tag tag--green" wx:else>{{item.statusText}}</text>
+          <text class="tag" wx:if="{{!item.enabled}}">已停用</text>
+        </view>
+        <text class="sub-item__amount">¥ {{item.amountText}}</text>
+      </view>
+
+      <view class="row row-wrap gap-s mt-s">
+        <text class="tag">{{item.cycleText}}</text>
+        <text class="tag" wx:if="{{item.category}}">{{item.category}}</text>
+        <text class="sub-item__yearly">年化成本 ¥ {{item.yearlyText}}</text>
+      </view>
+
+      <view class="row-between mt-m">
+        <view class="grow">
+          <text class="muted">下次续费 {{item.nextText}}</text>
+          <text class="sub-item__auto" wx:if="{{item.autoRenew}}">自动续费</text>
+          <text class="sub-item__auto sub-item__auto--manual" wx:else>手动续费</text>
+        </view>
+      </view>
+
+      <view class="row row-wrap gap-m mt-m">
+        <text class="item__link" data-id="{{item.id}}" bindtap="onRenew">已续费</text>
+        <text class="item__link" data-id="{{item.id}}" bindtap="onEdit">编辑</text>
+        <text class="item__link item__link--danger" data-id="{{item.id}}" bindtap="onDelete">删除</text>
+      </view>
+    </view>
+  </block>
+
+  <view class="empty" wx:else>
+    <text class="empty__icon">📅</text>
+    <text class="empty__text">还没有订阅记录</text>
+  </view>
+
+  <view class="actionbar">
+    <button class="btn btn--primary btn--block" bindtap="onOpenCreate">
+      <text class="btn__icon">＋</text><text>新建订阅</text>
+    </button>
+  </view>
+
+  <!-- 新建 / 编辑 -->
+  <view class="mask" wx:if="{{sheetVisible}}" catchtouchmove="noop">
+    <view class="sheet">
+      <view class="sheet__title">
+        <text>{{editingId ? '编辑订阅' : '新建订阅'}}</text>
+        <text class="sheet__close" bindtap="onCloseSheet">✕</text>
+      </view>
+
+      <view class="field">
+        <text class="field__label">名称<span class="req">*</span></text>
+        <input class="input" value="{{form.name}}" bindinput="onFormInput" data-field="name"
+          placeholder="如：视频会员 / 音乐会员 / 云盘" maxlength="100" />
+      </view>
+
+      <view class="field">
+        <text class="field__label">金额<span class="req">*</span></text>
+        <input class="input" type="digit" value="{{form.amount}}" bindinput="onFormInput" data-field="amount"
+          placeholder="如：25" />
+      </view>
+
+      <view class="field">
+        <text class="field__label">周期<span class="req">*</span></text>
+        <picker mode="selector" range="{{cycles}}" range-key="label" value="{{cycleIndex}}" bindchange="onCycle">
+          <view class="picker"><text>{{cycles[cycleIndex].label}}</text><text>▾</text></view>
+        </picker>
+      </view>
+
+      <view class="field">
+        <text class="field__label">下次续费日</text>
+        <view class="row gap-m">
+          <picker class="grow" mode="date" value="{{form.nextRenewAt || today}}" start="2020-01-01" end="2099-12-31"
+            bindchange="onNextRenewAt">
+            <view class="picker grow {{form.nextRenewAt ? '' : 'picker--placeholder'}}">
+              <text>{{form.nextRenewAt || '不设置'}}</text><text>▾</text>
+            </view>
+          </picker>
+          <text class="item__link" wx:if="{{form.nextRenewAt}}" bindtap="onClearNextRenewAt">清空</text>
+        </view>
+        <text class="field__hint">{{editingId ? '留空则不修改续费日' : '不选则不设置续费日'}}</text>
+      </view>
+
+      <view class="field">
+        <text class="field__label">类别</text>
+        <picker mode="selector" range="{{catOptions}}" value="{{catIndex}}" bindchange="onCategory">
+          <view class="picker {{catIndex < 0 ? 'picker--placeholder' : ''}}">
+            <text>{{catIndex < 0 ? '不分类' : catOptions[catIndex]}}</text><text>▾</text>
+          </view>
+        </picker>
+      </view>
+
+      <view class="field">
+        <view class="row-between">
+          <text class="field__label" style="margin-bottom:0;">自动续费</text>
+          <switch checked="{{form.autoRenew}}" bindchange="onAutoRenew" color="#1677ff" style="transform:scale(0.8);" />
+        </view>
+      </view>
+
+      <view class="field">
+        <text class="field__label">提前提醒天数</text>
+        <input class="input" type="number" value="{{form.remindDays}}" bindinput="onFormInput"
+          data-field="remindDays" placeholder="默认 7" maxlength="3" />
+        <text class="field__hint">1-90 天，默认 7 天</text>
+      </view>
+
+      <view class="field">
+        <view class="row-between">
+          <text class="field__label" style="margin-bottom:0;">启用</text>
+          <switch checked="{{form.enabled}}" bindchange="onEnabled" color="#1677ff" style="transform:scale(0.8);" />
+        </view>
+        <text class="field__hint">停用后不再提醒续费</text>
+      </view>
+
+      <view class="field">
+        <text class="field__label">备注</text>
+        <textarea class="textarea" value="{{form.note}}" bindinput="onFormInput" data-field="note"
+          placeholder="可选" maxlength="200" />
+      </view>
+
+      <button class="btn btn--primary btn--block" bindtap="onSubmit" loading="{{submitting}}" disabled="{{submitting}}">
+        保存
+      </button>
+    </view>
+  </view>
+</view>

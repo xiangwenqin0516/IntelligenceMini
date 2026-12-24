@@ -29,6 +29,15 @@
     </view>
   </view>
 
+  <!-- 工具 -->
+  <view class="card">
+    <view class="card__title card__title--sm">工具</view>
+    <view class="menu" bindtap="onGoDocs">
+      <text class="menu__label">证件卡包</text>
+      <text class="menu__arrow">›</text>
+    </view>
+  </view>
+
   <!-- 功能入口 -->
   <view class="card">
     <view class="card__title card__title--sm">账号</view>

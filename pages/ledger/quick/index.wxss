@@ -1,1 +1,18 @@
 /* 记账本 · 粘贴一句话记账 */
+
+/* 支付截图识别出的原文 */
+.quick-ocr {
+  margin-top: 16rpx;
+  padding: 16rpx;
+  background: #f7f8fa;
+  border-radius: 10rpx;
+  max-height: 240rpx;
+  overflow-y: auto;
+}
+
+/* 录音中的语音按钮 */
+.btn--recording {
+  border-color: #1677ff;
+  color: #1677ff;
+  background: #e6f4ff;
+}

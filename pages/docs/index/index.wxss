@@ -1,0 +1,27 @@
+/* 证件卡包 */
+
+.doc__name {
+  font-size: 30rpx;
+  min-width: 0;
+}
+.doc__row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 16rpx;
+  padding: 8rpx 0;
+}
+.doc__label {
+  flex: none;
+  width: 130rpx;
+  font-size: 24rpx;
+  color: rgba(0, 0, 0, 0.45);
+}
+.doc__value {
+  font-size: 26rpx;
+  color: #1f2329;
+  word-break: break-all;
+}
+.doc__value--mono {
+  font-family: 'SF Mono', Menlo, Consolas, Monaco, monospace;
+}

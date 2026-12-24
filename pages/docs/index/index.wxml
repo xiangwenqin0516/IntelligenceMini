@@ -1,0 +1,143 @@
+<view class="page">
+  <!-- 顶部新建入口 -->
+  <button class="btn btn--primary btn--block mb-l" bindtap="onOpenCreate">
+    <text class="btn__icon">＋</text><text>新建证件</text>
+  </button>
+
+  <view class="loading" wx:if="{{loading}}">加载中…</view>
+
+  <block wx:elif="{{list.length}}">
+    <view class="card doc" wx:for="{{list}}" wx:key="id">
+      <view class="row-between">
+        <view class="row row-wrap gap-s grow">
+          <text class="doc__name strong ellipsis">{{item.name}}</text>
+          <text class="tag tag--blue">{{item.typeText}}</text>
+          <text class="tag tag--red" wx:if="{{item.status === 'OVERDUE'}}">{{item.statusText}}</text>
+          <text class="tag tag--orange" wx:elif="{{item.status === 'SOON'}}">{{item.statusText}}</text>
+          <text class="tag tag--green" wx:elif="{{item.expiresAt}}">{{item.statusText}}</text>
+          <text class="tag" wx:if="{{!item.enabled}}">已停用</text>
+        </view>
+      </view>
+
+      <view class="mt-m">
+        <view class="doc__row">
+          <text class="doc__label">持有人</text>
+          <text class="doc__value grow">{{item.holderName || '—'}}</text>
+        </view>
+        <view class="doc__row">
+          <text class="doc__label">证件号码</text>
+          <text class="doc__value doc__value--mono grow">{{item.numberText}}</text>
+        </view>
+        <view class="doc__row">
+          <text class="doc__label">有效期至</text>
+          <text class="doc__value grow">{{item.expiresText}}</text>
+        </view>
+        <view class="doc__row" wx:if="{{item.notes}}">
+          <text class="doc__label">备注</text>
+          <text class="doc__value grow">{{item.notes}}</text>
+        </view>
+      </view>
+
+      <view class="row row-wrap gap-m mt-m">
+        <text class="item__link" wx:if="{{item.hasNumber}}" data-id="{{item.id}}" bindtap="onReveal">查看号码</text>
+        <text class="item__link" data-id="{{item.id}}" bindtap="onEdit">编辑</text>
+        <text class="item__link item__link--danger" data-id="{{item.id}}" bindtap="onDelete">删除</text>
+      </view>
+    </view>
+  </block>
+
+  <view class="empty" wx:else>
+    <text class="empty__icon">🪪</text>
+    <text class="empty__text">还没有证件记录</text>
+  </view>
+
+  <!-- 新建 / 编辑 -->
+  <view class="mask" wx:if="{{sheetVisible}}" catchtouchmove="noop">
+    <view class="sheet">
+      <view class="sheet__title">
+        <text>{{editingId ? '编辑证件' : '新建证件'}}</text>
+        <text class="sheet__close" bindtap="onCloseSheet">✕</text>
+      </view>
+
+      <view class="field">
+        <text class="field__label">类型<span class="req">*</span></text>
+        <picker mode="selector" range="{{docTypes}}" range-key="label" value="{{typeIndex}}" bindchange="onType">
+          <view class="picker {{typeIndex < 0 ? 'picker--placeholder' : ''}}">
+            <text>{{typeIndex < 0 ? '请选择证件类型' : docTypes[typeIndex].label}}</text><text>▾</text>
+          </view>
+        </picker>
+      </view>
+
+      <view class="field">
+        <text class="field__label">名称<span class="req">*</span></text>
+        <input class="input" value="{{form.name}}" bindinput="onFormInput" data-field="name"
+          placeholder="如：本人身份证 / 护照" maxlength="100" />
+      </view>
+
+      <view class="field">
+        <text class="field__label">持有人<span class="req">*</span></text>
+        <input class="input" value="{{form.holderName}}" bindinput="onFormInput" data-field="holderName"
+          placeholder="如：张三" maxlength="100" />
+      </view>
+
+      <view class="field">
+        <text class="field__label">证件号码</text>
+        <input class="input input--mono" value="{{form.number}}" bindinput="onFormInput" data-field="number"
+          placeholder="{{editingId ? '留空表示不修改号码' : '可留空，列表只显示掩码'}}" maxlength="100" />
+        <text class="field__hint" wx:if="{{editingId}}">留空＝不修改已有号码；填写则覆盖为新号码</text>
+      </view>
+
+      <view class="field">
+        <text class="field__label">签发日期</text>
+        <view class="row gap-m">
+          <picker class="grow" mode="date" value="{{form.issuedAt || today}}" start="1980-01-01" end="2099-12-31"
+            bindchange="onIssuedAt">
+            <view class="picker grow {{form.issuedAt ? '' : 'picker--placeholder'}}">
+              <text>{{form.issuedAt || '不设置'}}</text><text>▾</text>
+            </view>
+          </picker>
+          <text class="item__link" wx:if="{{form.issuedAt}}" bindtap="onClearIssuedAt">清空</text>
+        </view>
+      </view>
+
+      <view class="field">
+        <text class="field__label">有效期至</text>
+        <view class="row gap-m">
+          <picker class="grow" mode="date" value="{{form.expiresAt || today}}" start="1980-01-01" end="2099-12-31"
+            bindchange="onExpiresAt">
+            <view class="picker grow {{form.expiresAt ? '' : 'picker--placeholder'}}">
+              <text>{{form.expiresAt || '不设置'}}</text><text>▾</text>
+            </view>
+          </picker>
+          <text class="item__link" wx:if="{{form.expiresAt}}" bindtap="onClearExpiresAt">清空</text>
+        </view>
+        <text class="field__hint">{{editingId ? '留空则不修改有效期' : '不选则不设置有效期'}}</text>
+      </view>
+
+      <view class="field">
+        <text class="field__label">提前提醒天数</text>
+        <input class="input" type="number" value="{{form.remindDays}}" bindinput="onFormInput"
+          data-field="remindDays" placeholder="默认 60" maxlength="3" />
+        <text class="field__hint">1-365 天，默认 60 天</text>
+      </view>
+
+      <view class="field">
+        <view class="row-between">
+          <text class="field__label" style="margin-bottom:0;">启用</text>
+          <switch checked="{{form.enabled}}" bindchange="onEnabled" color="#1677ff" style="transform:scale(0.8);" />
+        </view>
+        <text class="field__hint">停用后不再提醒到期</text>
+      </view>
+
+      <view class="field">
+        <text class="field__label">备注</text>
+        <textarea class="textarea" value="{{form.notes}}" bindinput="onFormInput" data-field="notes"
+          placeholder="可选" maxlength="300" />
+      </view>
+
+      <button class="btn btn--primary btn--block" bindtap="onSubmit" loading="{{submitting}}" disabled="{{submitting}}">
+        保存
+      </button>
+    </view>
+  </view>
+</view>

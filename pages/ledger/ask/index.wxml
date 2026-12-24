@@ -1,0 +1,125 @@
+<view class="page">
+  <!-- 问账 -->
+  <view class="card">
+    <view class="card__title card__title--sm">问问账本</view>
+    <textarea class="textarea" value="{{question}}" bindinput="onQuestion"
+      placeholder="例如：上个月餐饮花了多少" maxlength="200" />
+    <view class="row row-wrap gap-s mt-m">
+      <view class="chip" wx:for="{{examples}}" wx:key="*this" data-q="{{item}}" bindtap="onExample">{{item}}</view>
+    </view>
+    <button class="btn btn--primary btn--block mt-m" bindtap="onAsk" loading="{{asking}}" disabled="{{asking}}">
+      {{asking ? '思考中…' : '提问'}}
+    </button>
+    <text class="field__error" wx:if="{{askError}}">{{askError}}</text>
+  </view>
+
+  <!-- 回答 -->
+  <view class="card" wx:if="{{asked}}">
+    <view class="card__title card__title--sm">回答</view>
+    <text class="ask-answer pre-wrap">{{answer || '（没有回答内容）'}}</text>
+    <view class="divider"></view>
+    <view class="row-between">
+      <text class="muted">统计区间</text>
+      <text class="muted">{{stat.from}} ~ {{stat.to}}</text>
+    </view>
+    <view class="stat-grid ask-grid mt-m">
+      <view class="stat">
+        <text class="stat__label">支出</text>
+        <text class="stat__value lg-amt--out">¥ {{stat.expenseText}}</text>
+      </view>
+      <view class="stat">
+        <text class="stat__label">收入</text>
+        <text class="stat__value lg-amt--in">¥ {{stat.incomeText}}</text>
+      </view>
+      <view class="stat">
+        <text class="stat__label">结余</text>
+        <text class="stat__value">¥ {{stat.balanceText}}</text>
+      </view>
+      <view class="stat">
+        <text class="stat__label">笔数</text>
+        <text class="stat__value">{{stat.count}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 周报 / 月报 -->
+  <view class="card">
+    <view class="card__title card__title--sm">周报 / 月报</view>
+    <view class="row gap-s mb-m">
+      <view class="chip {{period === item.value ? 'chip--active' : ''}}" wx:for="{{periods}}" wx:key="value"
+        data-value="{{item.value}}" bindtap="onPeriod">{{item.label}}</view>
+    </view>
+    <view class="field">
+      <text class="field__label">日期</text>
+      <view class="row gap-m">
+        <picker class="grow" mode="date" value="{{reportDate || today}}" start="2020-01-01" end="2099-12-31"
+          bindchange="onReportDate">
+          <view class="picker grow {{reportDate ? '' : 'picker--placeholder'}}">
+            <text>{{reportDate || '今天'}}</text><text>▾</text>
+          </view>
+        </picker>
+        <text class="item__link" wx:if="{{reportDate}}" bindtap="onClearReportDate">清空</text>
+      </view>
+      <text class="field__hint">默认今天；清空后由后端按今天计算</text>
+    </view>
+    <button class="btn btn--primary btn--block" bindtap="onReport" loading="{{reportLoading}}" disabled="{{reportLoading}}">
+      {{reportLoading ? '生成中…' : '生成'}}
+    </button>
+    <text class="field__error" wx:if="{{reportError}}">{{reportError}}</text>
+  </view>
+
+  <view class="loading" wx:if="{{reportLoading}}">正在生成报表…</view>
+
+  <!-- 报表结果 -->
+  <view class="card" wx:if="{{reportLoaded}}">
+    <view class="row-between mb-m">
+      <text class="card__title card__title--sm" style="margin-bottom:0;">{{report.title}}</text>
+      <text class="muted">{{report.from}} ~ {{report.to}}</text>
+    </view>
+
+    <view class="stat-grid ask-grid">
+      <view class="stat">
+        <text class="stat__label">收入</text>
+        <text class="stat__value lg-amt--in">¥ {{report.incomeText}}</text>
+      </view>
+      <view class="stat">
+        <text class="stat__label">支出</text>
+        <text class="stat__value lg-amt--out">¥ {{report.expenseText}}</text>
+      </view>
+      <view class="stat">
+        <text class="stat__label">结余</text>
+        <text class="stat__value">¥ {{report.balanceText}}</text>
+      </view>
+      <view class="stat">
+        <text class="stat__label">笔数</text>
+        <text class="stat__value">{{report.count}}</text>
+      </view>
+    </view>
+    <text class="muted ask-avg">日均支出 ¥ {{report.avgText}}</text>
+
+    <block wx:if="{{report.topCategories.length}}">
+      <view class="divider"></view>
+      <view class="card__title card__title--sm">支出 Top{{report.topCategories.length}}</view>
+      <view class="ask-rank" wx:for="{{report.topCategories}}" wx:key="code">
+        <view class="row-between">
+          <text class="ask-rank__name ellipsis">{{item.icon}} {{item.name}}</text>
+          <text class="ask-rank__amt">¥ {{item.amountText}}</text>
+        </view>
+        <view class="ask-rank__bar">
+          <view class="ask-rank__fill" style="width:{{item.percent}}%;"></view>
+        </view>
+        <view class="row-between mt-s">
+          <text class="muted">{{item.count}} 笔</text>
+          <text class="muted">占比 {{item.percentText}}%</text>
+        </view>
+      </view>
+    </block>
+
+    <block wx:if="{{report.narrative}}">
+      <view class="divider"></view>
+      <text class="ask-answer pre-wrap">{{report.narrative}}</text>
+    </block>
+
+    <text class="muted ask-gen" wx:if="{{report.generatedText}}">生成于 {{report.generatedText}}</text>
+  </view>
+</view>

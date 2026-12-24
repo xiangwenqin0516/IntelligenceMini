@@ -61,6 +61,10 @@ Page({
     wx.navigateTo({ url: '/pages/todo/index' })
   },
 
+  onGoDocs() {
+    wx.navigateTo({ url: '/pages/docs/index/index' })
+  },
+
   refreshWxBinding() {
     api.account
       .wxBinding()
