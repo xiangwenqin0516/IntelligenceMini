@@ -14,7 +14,7 @@ Page({
 
   onShow() {
     if (storage.getToken()) {
-      wx.switchTab({ url: '/pages/vault/list/index' })
+      wx.switchTab({ url: '/pages/home/index' })
     }
   },
 
@@ -109,7 +109,7 @@ Page({
     this.setData({ submitting: false })
     wx.showToast({ title: '登录成功', icon: 'success', duration: 1200 })
     setTimeout(() => {
-      wx.switchTab({ url: '/pages/vault/list/index' })
+      wx.switchTab({ url: '/pages/home/index' })
     }, 600)
   },
 

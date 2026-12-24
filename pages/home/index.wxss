@@ -1,0 +1,108 @@
+/* 总览（首页） */
+
+/* ---------- 顶部摘要 ---------- */
+.hm-summary {
+  display: flex;
+  align-items: stretch;
+}
+.hm-summary__col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6rpx;
+}
+.hm-summary__label {
+  font-size: 22rpx;
+  color: rgba(0, 0, 0, 0.45);
+}
+.hm-summary__value {
+  font-size: 34rpx;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.hm-summary__value--warn {
+  color: #cf1322;
+}
+.hm-summary__sub {
+  font-size: 22rpx;
+  color: rgba(0, 0, 0, 0.45);
+  text-align: center;
+}
+.hm-summary__sep {
+  flex: none;
+  width: 1rpx;
+  background: #f0f1f3;
+  margin: 0 8rpx;
+}
+
+/* ---------- 最近到期 ---------- */
+.hm-due {
+  display: flex;
+  gap: 16rpx;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #f0f1f3;
+}
+.hm-due:last-child {
+  border-bottom: none;
+}
+.hm-due__icon {
+  font-size: 36rpx;
+  line-height: 1.2;
+}
+.hm-due__title {
+  font-size: 28rpx;
+  font-weight: 500;
+}
+.hm-due__sub {
+  display: block;
+  margin-top: 6rpx;
+  font-size: 22rpx;
+  color: rgba(0, 0, 0, 0.45);
+}
+.hm-empty {
+  padding: 24rpx 0;
+  text-align: center;
+}
+
+/* ---------- 模块宫格 ---------- */
+.hm-grid {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 -8rpx;
+}
+.hm-mod {
+  position: relative;
+  box-sizing: border-box;
+  width: calc(33.333% - 16rpx);
+  margin: 8rpx;
+  padding: 26rpx 8rpx;
+  border: 1rpx solid #f0f1f3;
+  border-radius: 16rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10rpx;
+}
+.hm-mod__icon {
+  font-size: 40rpx;
+  line-height: 1;
+}
+.hm-mod__name {
+  font-size: 24rpx;
+  text-align: center;
+}
+.hm-mod__badge {
+  position: absolute;
+  top: 6rpx;
+  right: 6rpx;
+  min-width: 28rpx;
+  padding: 2rpx 8rpx;
+  border-radius: 20rpx;
+  background: #cf1322;
+  color: #fff;
+  font-size: 18rpx;
+  line-height: 1.5;
+  text-align: center;
+}

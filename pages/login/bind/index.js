@@ -123,7 +123,7 @@ Page({
     this.setData({ submitting: false })
     wx.showToast({ title: '绑定成功', icon: 'success', duration: 1200 })
     setTimeout(() => {
-      wx.switchTab({ url: '/pages/vault/list/index' })
+      wx.switchTab({ url: '/pages/home/index' })
     }, 600)
   },
 

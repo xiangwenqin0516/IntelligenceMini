@@ -5,6 +5,8 @@ const FILTERS = [
   { value: 'ALL', label: '全部' },
   { value: 'TODO', label: '手动待办' },
   { value: 'BILL', label: '周期账单' },
+  { value: 'SUBSCRIPTION', label: '订阅' },
+  { value: 'DOCUMENT', label: '证件' },
   { value: 'INSURANCE', label: '车险' },
   { value: 'MAINTENANCE', label: '保养' },
   { value: 'DONE', label: '已完成' },
@@ -36,6 +38,8 @@ const REMINDS = [
 const SOURCE = {
   TODO: { label: '手动待办', icon: '📝' },
   BILL: { label: '周期账单', icon: '🔁' },
+  SUBSCRIPTION: { label: '订阅与会员', icon: '💳' },
+  DOCUMENT: { label: '证件卡包', icon: '🪪' },
   INSURANCE: { label: '车辆保险', icon: '🛡️' },
   MAINTENANCE: { label: '保养计划', icon: '🔧' },
 }
@@ -76,6 +80,8 @@ function decorateBoardItem(it) {
     canOpenVehicle: it.source === 'INSURANCE',
     canGoBills: it.source === 'BILL',
     canGoMaintenance: it.source === 'MAINTENANCE',
+    canGoSubscriptions: it.source === 'SUBSCRIPTION',
+    canGoDocs: it.source === 'DOCUMENT',
   }
 }
 
@@ -101,6 +107,8 @@ function decorateDone(t) {
     canOpenVehicle: false,
     canGoBills: false,
     canGoMaintenance: false,
+    canGoSubscriptions: false,
+    canGoDocs: false,
   }
 }
 
@@ -245,6 +253,12 @@ Page({
   },
   onGoMaintenance() {
     wx.navigateTo({ url: '/pages/vehicle/maintenance/index' })
+  },
+  onGoSubscriptions() {
+    wx.navigateTo({ url: '/pages/ledger/subscriptions/index' })
+  },
+  onGoDocs() {
+    wx.navigateTo({ url: '/pages/docs/index/index' })
   },
 
   // ---------- 新建 / 编辑手动待办 ----------

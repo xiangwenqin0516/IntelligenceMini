@@ -121,9 +121,6 @@ Page({
   onGoBills() {
     wx.navigateTo({ url: '/pages/ledger/bills/index' })
   },
-  onGoSubscriptions() {
-    wx.navigateTo({ url: '/pages/ledger/subscriptions/index' })
-  },
   onGoAsk() {
     wx.navigateTo({ url: '/pages/ledger/ask/index' })
   },

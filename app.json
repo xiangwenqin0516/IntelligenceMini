@@ -2,6 +2,7 @@
   "pages": [
     "pages/login/index",
     "pages/login/bind/index",
+    "pages/home/index",
     "pages/vault/list/index",
     "pages/vehicle/list/index",
     "pages/mine/index",
@@ -42,6 +43,12 @@
     "backgroundColor": "#ffffff",
     "borderStyle": "black",
     "list": [
+      {
+        "pagePath": "pages/home/index",
+        "text": "总览",
+        "iconPath": "images/overview.png",
+        "selectedIconPath": "images/overview-active.png"
+      },
       {
         "pagePath": "pages/vault/list/index",
         "text": "保管箱",

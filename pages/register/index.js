@@ -45,7 +45,7 @@ Page({
         storage.setUser(r.user)
         http.resetAuthRedirect()
         wx.showToast({ title: '注册成功', icon: 'success', duration: 1200 })
-        setTimeout(() => wx.switchTab({ url: '/pages/vault/list/index' }), 600)
+        setTimeout(() => wx.switchTab({ url: '/pages/home/index' }), 600)
       })
       .catch((e) => {
         this.setData({ submitting: false })

@@ -145,7 +145,8 @@ const ledger = {
 
 // ====================== 订阅与会员 ======================
 const subscription = {
-  list: () => http.get('/subscriptions'),
+  // opts 可传 { silent: true }：总览页只要摘要，失败不该弹错
+  list: (opts) => http.get('/subscriptions', null, opts || {}),
   create: (data) => http.post('/subscriptions', data),
   update: (id, data) => http.put('/subscriptions/' + id, data),
   // 已续费：后端把下次续费日推到下一期，返回更新后的项
@@ -155,7 +156,8 @@ const subscription = {
 
 // ====================== 证件卡包 ======================
 const docs = {
-  list: () => http.get('/doc-cards'),
+  // opts 可传 { silent: true }：总览页只要摘要，失败不该弹错
+  list: (opts) => http.get('/doc-cards', null, opts || {}),
   create: (data) => http.post('/doc-cards', data),
   update: (id, data) => http.put('/doc-cards/' + id, data),
   // 查看明文号码 → { number }；错误由页面自己 toast 展示

@@ -40,7 +40,6 @@
       <text class="item__link" bindtap="onGoAccounts">管理账户 ›</text>
       <text class="item__link" bindtap="onGoCategories">管理类别 ›</text>
       <text class="item__link" bindtap="onGoBills">周期账单 ›</text>
-      <text class="item__link" bindtap="onGoSubscriptions">订阅与会员 ›</text>
       <text class="item__link" bindtap="onGoAsk">AI 问账 ›</text>
     </view>
   </view>

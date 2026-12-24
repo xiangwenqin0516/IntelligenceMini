@@ -11,34 +11,7 @@
     </view>
   </view>
 
-  <!-- 待办 / 到期清单（聚合手动待办 + 周期账单 + 车险到期 + 保养计划） -->
-  <view class="card todo-entry" bindtap="onGoTodo">
-    <view class="row-between">
-      <view class="row gap-m grow">
-        <text class="todo-entry__icon">📌</text>
-        <view class="grow">
-          <text class="todo-entry__title">待办 · 到期清单</text>
-          <text class="todo-entry__sub">{{todoSub}}</text>
-        </view>
-      </view>
-      <view class="row gap-s">
-        <text class="tag tag--red" wx:if="{{todoSummary.overdue}}">逾期 {{todoSummary.overdue}}</text>
-        <text class="tag tag--orange" wx:if="{{todoSummary.soon}}">即将 {{todoSummary.soon}}</text>
-        <text class="menu__arrow">›</text>
-      </view>
-    </view>
-  </view>
-
-  <!-- 工具 -->
-  <view class="card">
-    <view class="card__title card__title--sm">工具</view>
-    <view class="menu" bindtap="onGoDocs">
-      <text class="menu__label">证件卡包</text>
-      <text class="menu__arrow">›</text>
-    </view>
-  </view>
-
-  <!-- 功能入口 -->
+  <!-- 账号 -->
   <view class="card">
     <view class="card__title card__title--sm">账号</view>
     <view class="menu" bindtap="onChangePassword">

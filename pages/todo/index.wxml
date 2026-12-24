@@ -59,6 +59,8 @@
             <text class="item__link" wx:if="{{item.canOpenVehicle}}" data-id="{{item.refId}}" bindtap="onOpenVehicle">查看车辆</text>
             <text class="item__link" wx:if="{{item.canGoBills}}" bindtap="onGoBills">账单管理</text>
             <text class="item__link" wx:if="{{item.canGoMaintenance}}" bindtap="onGoMaintenance">保养计划</text>
+            <text class="item__link" wx:if="{{item.canGoSubscriptions}}" bindtap="onGoSubscriptions">订阅管理</text>
+            <text class="item__link" wx:if="{{item.canGoDocs}}" bindtap="onGoDocs">证件卡包</text>
           </view>
         </view>
       </view>

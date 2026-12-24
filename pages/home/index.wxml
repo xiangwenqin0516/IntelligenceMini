@@ -1,0 +1,66 @@
+<view class="page page--tabbar">
+  <!-- 摘要：本月支出 / 订阅年化 / 到期提醒 -->
+  <view class="card hm-summary">
+    <view class="hm-summary__col" bindtap="onGoLedger">
+      <text class="hm-summary__label">本月支出</text>
+      <text class="hm-summary__value">¥ {{monthExpense}}</text>
+      <text class="hm-summary__sub">收入 ¥ {{monthIncome}}</text>
+    </view>
+    <view class="hm-summary__sep"></view>
+    <view class="hm-summary__col" bindtap="onGoSubscriptions">
+      <text class="hm-summary__label">订阅年化</text>
+      <text class="hm-summary__value">¥ {{subYearly}}</text>
+      <text class="hm-summary__sub">{{subCount}} 个订阅</text>
+    </view>
+    <view class="hm-summary__sep"></view>
+    <view class="hm-summary__col" bindtap="onGoTodo">
+      <text class="hm-summary__label">到期提醒</text>
+      <text class="hm-summary__value {{todoSummary.overdue ? 'hm-summary__value--warn' : ''}}">{{dueCount}}</text>
+      <text class="hm-summary__sub">{{dueSub}}</text>
+    </view>
+  </view>
+
+  <!-- 最近到期 -->
+  <view class="card">
+    <view class="row-between mb-m">
+      <text class="card__title card__title--sm" style="margin-bottom:0;">最近到期</text>
+      <text class="item__link" bindtap="onGoTodo">全部待办 ›</text>
+    </view>
+
+    <view class="hm-due" wx:for="{{dueList}}" wx:key="key" bindtap="onGoTodo">
+      <text class="hm-due__icon">{{item.icon}}</text>
+      <view class="grow">
+        <view class="row gap-s">
+          <text class="hm-due__title">{{item.title}}</text>
+          <text class="tag tag--red" wx:if="{{item.status === 'OVERDUE'}}">已过期</text>
+          <text class="tag tag--orange" wx:elif="{{item.status === 'SOON'}}">即将到期</text>
+        </view>
+        <text class="hm-due__sub" wx:if="{{item.subtitle}}">{{item.subtitle}}</text>
+        <view class="row row-wrap gap-s mt-s">
+          <text class="tag">{{item.sourceLabel}}</text>
+          <text class="muted" wx:if="{{item.dueDate}}">{{item.dueDate}}</text>
+          <text class="muted" wx:if="{{item.dayText}}">· {{item.dayText}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="hm-empty" wx:if="{{!loading && !dueList.length}}">
+      <text class="muted">暂无到期事项，轻松一下</text>
+    </view>
+    <view class="hm-empty" wx:if="{{loading && !dueList.length}}">
+      <text class="muted">加载中…</text>
+    </view>
+  </view>
+
+  <!-- 六个平级模块 -->
+  <view class="card">
+    <view class="card__title card__title--sm">功能模块</view>
+    <view class="hm-grid">
+      <view class="hm-mod" wx:for="{{modules}}" wx:key="key" data-key="{{item.key}}" bindtap="onModTap">
+        <text class="hm-mod__icon">{{item.icon}}</text>
+        <text class="hm-mod__name">{{item.name}}</text>
+        <text class="hm-mod__badge" wx:if="{{item.badge}}">{{item.badge}}</text>
+      </view>
+    </view>
+  </view>
+</view>
