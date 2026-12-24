@@ -99,6 +99,7 @@ Page({
           allCats: cats,
           accounts: accounts,
           accountId: first ? first.id : null,
+          paymentMethod: first ? ld.paymentMethodForAccount(first) || 'WECHAT' : 'WECHAT',
         })
       })
       .catch(() => {})
@@ -236,7 +237,15 @@ Page({
 
   // ---------- Step 3：细节 ----------
   onAccount(e) {
-    this.setData({ accountId: Number(e.currentTarget.dataset.id) })
+    const id = Number(e.currentTarget.dataset.id)
+    const patch = { accountId: id }
+    // 付款账户 → 支付方式联动：按账户类型自动选中对应的支付方式
+    // （转账没有「支付方式」，不动它；用户之后仍可手动改支付方式）
+    if (this.data.mode !== 'TRANSFER') {
+      const acc = (this.data.accounts || []).filter((a) => a.id === id)[0]
+      if (acc) patch.paymentMethod = ld.paymentMethodForAccount(acc) || this.data.paymentMethod
+    }
+    this.setData(patch)
   },
 
   onTransferAccount(e) {

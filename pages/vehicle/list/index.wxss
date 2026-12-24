@@ -1,11 +1,21 @@
 .veh {
-  display: flex;
-  align-items: center;
-  gap: 20rpx;
   background: #fff;
   border-radius: 14rpx;
   padding: 24rpx;
   margin-bottom: 16rpx;
+}
+.veh__main {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+}
+.veh__ops {
+  display: flex;
+  justify-content: flex-end;
+  gap: 36rpx;
+  margin-top: 18rpx;
+  padding-top: 16rpx;
+  border-top: 1rpx solid rgba(0, 0, 0, 0.06);
 }
 .veh__icon {
   font-size: 44rpx;

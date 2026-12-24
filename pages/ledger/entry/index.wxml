@@ -120,7 +120,7 @@
 
     <!-- 支付方式 -->
     <view class="card" wx:if="{{mode !== 'TRANSFER'}}">
-      <view class="card__title card__title--sm">支付方式</view>
+      <view class="card__title card__title--sm">支付方式 <text class="muted" style="font-weight:400;font-size:22rpx;">随付款账户自动匹配，可手动改</text></view>
       <view class="row-wrap gap-s">
         <view class="chip {{paymentMethod === item.value ? 'chip--active' : ''}}" wx:for="{{payments}}" wx:key="value"
           data-value="{{item.value}}" bindtap="onPayment">{{item.label}}</view>

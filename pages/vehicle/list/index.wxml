@@ -2,20 +2,26 @@
   <view class="loading" wx:if="{{loading}}">加载中…</view>
 
   <block wx:elif="{{vehicles.length}}">
-    <view class="veh" wx:for="{{vehicles}}" wx:key="id" data-id="{{item.id}}" bindtap="onOpenDetail" bindlongpress="onLongPress">
-      <view class="veh__icon">🚗</view>
-      <view class="grow">
-        <view class="row gap-s">
-          <text class="veh__name strong">{{item.name}}</text>
-          <text class="tag tag--blue" wx:if="{{item.plateNumber}}">{{item.plateNumber}}</text>
+    <view class="veh" wx:for="{{vehicles}}" wx:key="id">
+      <view class="veh__main" data-id="{{item.id}}" bindtap="onOpenDetail" bindlongpress="onLongPress">
+        <view class="veh__icon">🚗</view>
+        <view class="grow">
+          <view class="row gap-s">
+            <text class="veh__name strong">{{item.name}}</text>
+            <text class="tag tag--blue" wx:if="{{item.plateNumber}}">{{item.plateNumber}}</text>
+          </view>
+          <view class="row gap-s mt-s">
+            <text class="tag">{{item.fuelTypeLabel}}</text>
+            <text class="muted" style="font-size:22rpx;">{{item.recordCount}} 条记录</text>
+            <text class="muted" style="font-size:22rpx;" wx:if="{{item.capacityText}}">{{item.capacityText}}</text>
+          </view>
         </view>
-        <view class="row gap-s mt-s">
-          <text class="tag">{{item.fuelTypeLabel}}</text>
-          <text class="muted" style="font-size:22rpx;">{{item.recordCount}} 条记录</text>
-          <text class="muted" style="font-size:22rpx;" wx:if="{{item.capacityText}}">{{item.capacityText}}</text>
-        </view>
+        <text class="veh__arrow">›</text>
       </view>
-      <text class="veh__arrow">›</text>
+      <view class="veh__ops">
+        <text class="item__link" data-id="{{item.id}}" catchtap="onEdit">编辑</text>
+        <text class="item__link item__link--danger" data-id="{{item.id}}" catchtap="onDelete">删除</text>
+      </view>
     </view>
   </block>
 

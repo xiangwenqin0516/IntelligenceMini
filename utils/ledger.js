@@ -111,6 +111,24 @@ function paymentLabel(method) {
   return PAYMENT_LABELS[method] || '其他'
 }
 
+/**
+ * 账户类型 → 默认支付方式（付款账户与支付方式联动用）。
+ * 账户有 6 种类型，支付方式只有 5 种，银行卡/信用卡统一归 CARD。
+ */
+const ACCOUNT_PAYMENT_METHOD = {
+  CASH: 'CASH',
+  WECHAT: 'WECHAT',
+  ALIPAY: 'ALIPAY',
+  BANK_CARD: 'CARD',
+  CREDIT_CARD: 'CARD',
+  OTHER: 'OTHER',
+}
+
+function paymentMethodForAccount(account) {
+  if (!account) return ''
+  return ACCOUNT_PAYMENT_METHOD[account.type] || 'OTHER'
+}
+
 function accountTypeLabel(type) {
   if (!type) return '其他'
   return ACCOUNT_TYPE_LABELS[type] || '其他'
@@ -204,6 +222,7 @@ module.exports = {
   dateLabel,
   weekLabel,
   paymentLabel,
+  paymentMethodForAccount,
   accountTypeLabel,
   typeLabel,
   parseMetaFields,
