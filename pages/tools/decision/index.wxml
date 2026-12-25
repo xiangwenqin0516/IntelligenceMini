@@ -1,0 +1,101 @@
+<view class="page">
+  <!-- 模式 -->
+  <view class="card">
+    <view class="chips">
+      <view class="chip {{mode === 'PLAIN' ? 'chip--active' : ''}}" data-value="PLAIN" bindtap="onMode">随机抽取</view>
+      <view class="chip {{mode === 'WEIGHT' ? 'chip--active' : ''}}" data-value="WEIGHT" bindtap="onMode">加权随机</view>
+    </view>
+    <view class="row-between mt-m">
+      <text class="muted">排除已选（抽中过的本轮不再参与）</text>
+      <switch checked="{{excludeUsed}}" bindchange="onToggleExclude" color="#1677ff" />
+    </view>
+    <text class="field__hint" wx:if="{{mode === 'WEIGHT'}}">加权模式按每项右侧的权重比例抽取，权重越大越容易被抽中</text>
+  </view>
+
+  <!-- 抽取按钮 -->
+  <view class="card dc-draw">
+    <view class="dc-result" wx:if="{{result}}">
+      <text class="dc-result__icon">{{result.icon}}</text>
+      <text class="dc-result__text">{{result.text}}</text>
+    </view>
+    <view class="dc-result dc-result--empty" wx:else>
+      <text class="dc-result__icon">🤔</text>
+      <text class="dc-result__text">{{drawing ? '正在决定…' : '准备好了就点下面'}}</text>
+    </view>
+
+    <button class="btn btn--primary btn--block dc-btn" bindtap="onDraw" loading="{{drawing}}" disabled="{{drawing || candidateCount < 2}}">
+      开始抽取
+    </button>
+    <text class="field__hint" wx:if="{{candidateCount < 2}}">至少需要 2 个候选项才能抽取</text>
+    <view class="row gap-m mt-m" wx:if="{{excludeUsed}}">
+      <text class="item__link" bindtap="onResetRound">重置本轮（清掉已选标记）</text>
+    </view>
+  </view>
+
+  <!-- 候选清单 -->
+  <view class="card">
+    <view class="row-between mb-m">
+      <text class="card__title card__title--sm" style="margin-bottom:0;">候选项（{{candidateCount}}）</text>
+    </view>
+
+    <view class="dc-item" wx:for="{{items}}" wx:key="id">
+      <text class="dc-item__icon {{item.used ? 'dc-item__icon--used' : ''}}" data-id="{{item.id}}" bindtap="onOpenEmoji">{{item.icon}}</text>
+      <input class="input dc-item__text" value="{{item.text}}" data-id="{{item.id}}" bindinput="onItemText"
+        placeholder="候选项" maxlength="40" />
+      <input class="input dc-item__weight" wx:if="{{mode === 'WEIGHT'}}" type="number" value="{{item.weight}}"
+        data-id="{{item.id}}" bindinput="onItemWeight" placeholder="权重" />
+      <text class="item__link item__link--danger" data-id="{{item.id}}" bindtap="onDeleteItem">删除</text>
+    </view>
+
+    <view class="divider"></view>
+
+    <view class="dc-item">
+      <text class="dc-item__icon" bindtap="onOpenEmoji" data-id="new">{{newIcon}}</text>
+      <input class="input dc-item__text" value="{{newText}}" bindinput="onNewText" placeholder="新增候选项，如：洗碗" maxlength="40" />
+      <input class="input dc-item__weight" wx:if="{{mode === 'WEIGHT'}}" type="number" value="{{newWeight}}" bindinput="onNewWeight" placeholder="权重" />
+      <text class="item__link" bindtap="onAddItem">添加</text>
+    </view>
+  </view>
+
+  <!-- 多人模式模板 -->
+  <view class="card">
+    <view class="card__title card__title--sm">一键载入模板</view>
+    <view class="dc-templates">
+      <view class="dc-template" wx:for="{{templates}}" wx:key="key" data-key="{{item.key}}" bindtap="onLoadTemplate">
+        <text class="dc-template__icon">{{item.icon}}</text>
+        <text class="dc-template__name">{{item.name}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 历史记录 -->
+  <view class="card">
+    <view class="row-between mb-m">
+      <text class="card__title card__title--sm" style="margin-bottom:0;">最近抽取</text>
+      <text class="item__link item__link--danger" bindtap="onClearHistory" wx:if="{{history.length}}">清空</text>
+    </view>
+    <view class="dc-history" wx:for="{{history}}" wx:key="id">
+      <text class="dc-history__icon">{{item.icon}}</text>
+      <text class="grow">{{item.text}}</text>
+      <text class="muted">{{item.time}}</text>
+    </view>
+    <view class="empty" wx:if="{{!history.length}}">
+      <text class="empty__icon">🎲</text>
+      <text class="empty__text">还没有抽取记录</text>
+    </view>
+  </view>
+
+  <!-- emoji 选择 -->
+  <view class="mask" wx:if="{{emojiVisible}}">
+    <view class="mask__bg" catchtouchmove="noop"></view>
+    <view class="sheet">
+      <view class="sheet__title">
+        <text>选择图标</text>
+        <text class="sheet__close" bindtap="onCloseEmoji">✕</text>
+      </view>
+      <view class="dc-emoji">
+        <view class="dc-emoji__item" wx:for="{{emojiList}}" wx:key="*this" data-emoji="{{item}}" bindtap="onPickEmoji">{{item}}</view>
+      </view>
+    </view>
+  </view>
+</view>

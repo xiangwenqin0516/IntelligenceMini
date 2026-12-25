@@ -196,6 +196,41 @@ const maintenance = {
   done: (id) => http.post('/maintenance-plans/' + id + '/done'),
 }
 
+// ====================== 习惯打卡 ======================
+// 打卡语义：mode 'ADD' 为增量累加（点一下 +1），mode 'SET' 为设为指定值（幂等）
+const habit = {
+  // 全部习惯（含今日进度、连续天数、完成率）
+  list: (opts) => http.get('/habits', null, opts || {}),
+  // 今日习惯（首页卡片用）
+  today: (opts) => http.get('/habits/today', null, opts || {}),
+  create: (data) => http.post('/habits', data),
+  update: (id, data) => http.put('/habits/' + id, data),
+  remove: (id) => http.del('/habits/' + id),
+  // 打卡：{ mode: 'ADD' | 'SET', delta?, count?, date? }
+  checkin: (id, body) => http.post('/habits/' + id + '/checkin', body),
+  // 取消某天打卡
+  cancel: (id, date) => http.del('/habits/' + id + '/checkin?date=' + date),
+  // 某月打卡明细：[{ date: 'yyyy-MM-dd', count }]
+  calendar: (id, month) => http.get('/habits/' + id + '/calendar', { month }),
+  // 今日汇总：{ todayTotal, todayDone, items }
+  summary: (opts) => http.get('/habits/summary', null, opts || {}),
+}
+
+// ====================== 扫码解析 ======================
+const scan = {
+  // 解析二维码内容 → { type, title, parsed, suggestedAction }；错误由页面自己提示
+  parse: (content) => http.post('/scan/parse', { content }, { silent: true }),
+}
+
+// ====================== 提醒候选（订阅消息）======================
+const reminder = {
+  // 可推送条目：{ count, hasAvailableQuota, candidates }
+  pushCandidates: () => http.get('/reminders/push-candidates', null, { silent: true }),
+  subscribe: (templateId) => http.post('/reminders/subscribe', { templateId }),
+  consume: (templateId) => http.post('/reminders/consume', { templateId }),
+  pushLog: (limit) => http.get('/reminders/push-log', { limit }),
+}
+
 // ====================== 用户管理（ADMIN）======================
 const user = {
   list: (page, size) => http.get('/users', { page, size }),
@@ -232,6 +267,9 @@ module.exports = {
   subscription,
   docs,
   maintenance,
+  habit,
+  scan,
+  reminder,
   user,
   group,
 }

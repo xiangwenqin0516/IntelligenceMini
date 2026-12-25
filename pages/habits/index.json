@@ -1,0 +1,6 @@
+{
+  "usingComponents": {
+    "stat-grid": "../../components/stat-grid/index"
+  },
+  "navigationBarTitleText": "习惯打卡"
+}

@@ -1,0 +1,150 @@
+/* 习惯打卡页 */
+
+/* ---------- 习惯清单 ---------- */
+.hb-item {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #f0f1f3;
+}
+.hb-item:last-child {
+  border-bottom: none;
+}
+.hb-icon {
+  flex: none;
+  width: 84rpx;
+  height: 84rpx;
+  border-radius: 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 44rpx;
+  line-height: 1;
+  opacity: 0.55;
+  transition: opacity 0.2s;
+}
+.hb-icon--on {
+  opacity: 1;
+  box-shadow: 0 4rpx 14rpx rgba(22, 119, 255, 0.25);
+}
+.hb-item__name {
+  font-size: 30rpx;
+  font-weight: 500;
+}
+.hb-bar {
+  margin-top: 10rpx;
+  height: 10rpx;
+  border-radius: 6rpx;
+  background: #f0f1f3;
+  overflow: hidden;
+}
+.hb-bar__fill {
+  height: 100%;
+  border-radius: 6rpx;
+}
+
+/* ---------- 月历热力图 ---------- */
+.hb-nav {
+  width: 52rpx;
+  height: 52rpx;
+  border-radius: 50%;
+  background: #f7f8fa;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32rpx;
+  color: rgba(0, 0, 0, 0.55);
+  line-height: 1;
+}
+.hb-month {
+  font-size: 28rpx;
+  font-weight: 600;
+  min-width: 120rpx;
+  text-align: center;
+}
+.hb-week {
+  display: flex;
+  margin-top: 20rpx;
+}
+.hb-week__cell {
+  width: 14.285%;
+  text-align: center;
+  font-size: 22rpx;
+  color: rgba(0, 0, 0, 0.45);
+  padding-bottom: 8rpx;
+}
+.hb-grid {
+  display: flex;
+  flex-wrap: wrap;
+}
+.hb-cell {
+  width: 14.285%;
+  height: 72rpx;
+  margin-bottom: 8rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24rpx;
+  color: rgba(0, 0, 0, 0.65);
+  border-radius: 10rpx;
+  box-sizing: border-box;
+}
+.hb-cell--0 {
+  background: #f7f8fa;
+}
+.hb-cell--1 {
+  background: #e6f4ff;
+  color: #0958d9;
+}
+.hb-cell--2 {
+  background: #1677ff;
+  color: #fff;
+}
+.hb-cell--today {
+  border: 2rpx solid #1677ff;
+}
+.hb-legend {
+  width: 24rpx;
+  height: 24rpx;
+  border-radius: 6rpx;
+}
+.hb-legend--1 {
+  background: #e6f4ff;
+}
+.hb-legend--2 {
+  background: #1677ff;
+}
+
+/* ---------- 图标 / 颜色选择 ---------- */
+.hb-emoji {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+.hb-emoji__item {
+  width: 76rpx;
+  height: 76rpx;
+  border-radius: 16rpx;
+  background: #f7f8fa;
+  border: 2rpx solid transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36rpx;
+  line-height: 1;
+}
+.hb-emoji__item--on {
+  border-color: #1677ff;
+  background: #e6f4ff;
+}
+.hb-color {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 50%;
+  border: 4rpx solid #fff;
+  box-shadow: 0 0 0 2rpx #e5e6eb;
+}
+.hb-color--on {
+  box-shadow: 0 0 0 4rpx #1677ff;
+}

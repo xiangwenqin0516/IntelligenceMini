@@ -28,7 +28,9 @@
     "pages/ledger/subscriptions/index",
     "pages/ledger/ask/index",
     "pages/docs/index/index",
-    "pages/vehicle/maintenance/index"
+    "pages/vehicle/maintenance/index",
+    "pages/habits/index",
+    "pages/tools/decision/index"
   ],
   "window": {
     "backgroundTextStyle": "dark",

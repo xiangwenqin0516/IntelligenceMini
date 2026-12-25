@@ -66,6 +66,50 @@
   text-align: center;
 }
 
+/* ---------- 习惯打卡 ---------- */
+.hm-habits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+}
+.hm-habit {
+  width: 132rpx;
+  padding: 16rpx 8rpx;
+  border: 1rpx solid #f0f1f3;
+  border-radius: 16rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6rpx;
+}
+.hm-habit__icon {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 22rpx;
+  background: #f0f2f5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40rpx;
+  line-height: 1;
+  opacity: 0.55;
+}
+.hm-habit__icon--on {
+  opacity: 1;
+  background: #e6f4ff;
+}
+.hm-habit__name {
+  font-size: 22rpx;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.hm-habit__count {
+  font-size: 20rpx;
+  color: rgba(0, 0, 0, 0.45);
+}
+
 /* ---------- 模块宫格 ---------- */
 .hm-grid {
   display: flex;

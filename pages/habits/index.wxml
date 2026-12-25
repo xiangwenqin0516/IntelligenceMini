@@ -1,0 +1,132 @@
+<view class="page">
+  <!-- 顶部统计卡：今日完成 / 最长连续 / 平均完成率 -->
+  <view class="card">
+    <view class="row-between mb-m">
+      <text class="card__title card__title--sm" style="margin-bottom:0;">今日概览</text>
+      <text class="muted" wx:if="{{offline}}">离线模式</text>
+      <text class="muted" wx:elif="{{fromCache}}">本地缓存</text>
+    </view>
+    <stat-grid items="{{stats}}" columns="3" />
+  </view>
+
+  <!-- 习惯清单 -->
+  <view class="card">
+    <view class="row-between mb-m">
+      <text class="card__title card__title--sm" style="margin-bottom:0;">习惯清单</text>
+      <text class="item__link" bindtap="onOpenCreate">＋ 新增习惯</text>
+    </view>
+
+    <view class="hb-item" wx:for="{{habits}}" wx:key="id">
+      <view class="hb-icon {{item.done || item.justChecked ? 'hb-icon--on' : ''}}" style="background: {{item.color}};"
+        data-id="{{item.id}}" bindtap="onCheckin" bindlongpress="onLongPressIcon">{{item.icon}}</view>
+      <view class="grow">
+        <view class="row gap-s">
+          <text class="hb-item__name">{{item.name}}</text>
+          <text class="tag tag--green" wx:if="{{item.done}}">已达标</text>
+        </view>
+        <view class="hb-bar">
+          <view class="hb-bar__fill" style="width: {{item.progress}}%; background: {{item.color}};"></view>
+        </view>
+        <view class="row row-wrap gap-m mt-s">
+          <text class="muted">今日 {{item.todayCount}}/{{item.targetCount}}</text>
+          <text class="muted">连续 {{item.streak}} 天</text>
+          <text class="muted">近 30 天 {{item.rate}}%</text>
+        </view>
+      </view>
+      <text class="item__link" data-id="{{item.id}}" bindtap="onEditHabit">编辑</text>
+    </view>
+
+    <view class="empty" wx:if="{{!loading && !habits.length}}">
+      <text class="empty__icon">💧</text>
+      <text class="empty__text">还没有习惯，点右上角「＋ 新增习惯」开始</text>
+    </view>
+    <view class="loading" wx:if="{{loading && !habits.length}}">加载中…</view>
+  </view>
+
+  <!-- 月历热力图 -->
+  <view class="card" wx:if="{{habits.length}}">
+    <view class="row-between mb-m">
+      <text class="card__title card__title--sm" style="margin-bottom:0;">打卡热力图</text>
+      <view class="row gap-s">
+        <text class="hb-nav" bindtap="onPrevMonth">‹</text>
+        <text class="hb-month">{{monthLabel}}</text>
+        <text class="hb-nav" bindtap="onNextMonth">›</text>
+      </view>
+    </view>
+
+    <scroll-view class="chips" scroll-x enable-flex>
+      <view class="chip {{calendarHabitId === item.id ? 'chip--active' : ''}}" wx:for="{{habits}}" wx:key="id"
+        data-id="{{item.id}}" bindtap="onPickCalendarHabit">{{item.icon}} {{item.name}}</view>
+    </scroll-view>
+
+    <view class="hb-week">
+      <text class="hb-week__cell" wx:for="{{weekHead}}" wx:key="*this">{{item}}</text>
+    </view>
+    <view class="hb-grid">
+      <view class="hb-cell hb-cell--{{item.level}} {{item.today ? 'hb-cell--today' : ''}}" wx:for="{{calendarCells}}"
+        wx:key="key">{{item.day}}</view>
+    </view>
+
+    <view class="row row-wrap gap-l mt-m">
+      <view class="row gap-s">
+        <view class="hb-legend hb-legend--1"></view>
+        <text class="muted">已打卡</text>
+      </view>
+      <view class="row gap-s">
+        <view class="hb-legend hb-legend--2"></view>
+        <text class="muted">已达标</text>
+      </view>
+      <text class="muted">点击图标 +1，长按图标可编辑</text>
+    </view>
+  </view>
+
+  <!-- 新建 / 编辑习惯 -->
+  <view class="mask" wx:if="{{sheetVisible}}">
+    <view class="mask__bg" catchtouchmove="noop"></view>
+    <view class="sheet">
+      <view class="sheet__title">
+        <text>{{editingId ? '编辑习惯' : '新增习惯'}}</text>
+        <text class="sheet__close" bindtap="onCloseSheet">✕</text>
+      </view>
+
+      <view class="field">
+        <text class="field__label">名称<span class="req">*</span></text>
+        <input class="input" value="{{form.name}}" bindinput="onFormInput" data-field="name"
+          placeholder="如：喝水 / 跑步 / 背单词" maxlength="30" />
+      </view>
+
+      <view class="field">
+        <text class="field__label">图标</text>
+        <view class="hb-emoji">
+          <view class="hb-emoji__item {{form.icon === item ? 'hb-emoji__item--on' : ''}}" wx:for="{{emojiList}}"
+            wx:key="*this" data-icon="{{item}}" bindtap="onPickIcon">{{item}}</view>
+        </view>
+      </view>
+
+      <view class="field">
+        <text class="field__label">颜色</text>
+        <view class="hb-emoji">
+          <view class="hb-color {{form.color === item ? 'hb-color--on' : ''}}" wx:for="{{colorList}}" wx:key="*this"
+            style="background: {{item}};" data-color="{{item}}" bindtap="onPickColor"></view>
+        </view>
+      </view>
+
+      <view class="field">
+        <text class="field__label">每日目标次数</text>
+        <input class="input" type="number" value="{{form.targetCount}}" bindinput="onFormInput" data-field="targetCount"
+          placeholder="如：8（喝水）" />
+      </view>
+
+      <view class="field">
+        <text class="field__label">排序</text>
+        <input class="input" type="number" value="{{form.sortOrder}}" bindinput="onFormInput" data-field="sortOrder"
+          placeholder="数字越小越靠前" />
+      </view>
+
+      <button class="btn btn--primary btn--block" bindtap="onSubmit" loading="{{submitting}}" disabled="{{submitting}}">
+        保存
+      </button>
+      <button class="btn btn--danger btn--block mt-m" wx:if="{{editingId}}" bindtap="onDelete">删除该习惯</button>
+    </view>
+  </view>
+</view>
