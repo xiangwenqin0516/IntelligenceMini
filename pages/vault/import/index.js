@@ -8,6 +8,7 @@ Page({
 
     pasteText: '',
     source: '',
+    useLlm: false,
     parsing: false,
     tooLong: false,
     errorMsg: '',
@@ -31,6 +32,10 @@ Page({
     this.setData({ source: e.detail.value })
   },
 
+  onToggleLlm(e) {
+    this.setData({ useLlm: !!e.detail.value })
+  },
+
   onTogglePwd(e) {
     const index = Number(e.currentTarget.dataset.index)
     const candidates = this.data.candidates.map((c, i) =>
@@ -49,7 +54,7 @@ Page({
 
     this.setData({ parsing: true, errorMsg: '' })
     api.vault
-      .parseTextImport(text, (this.data.source || '').trim() || undefined)
+      .parseTextImport(text, (this.data.source || '').trim() || undefined, this.data.useLlm)
       .then((res) => {
         const list = res.candidates || []
         if (!list.length) {
@@ -130,7 +135,7 @@ Page({
     this.data.candidates.forEach((c) => {
       if (!c.selected) return
       items.push({
-        tempId: items.length,
+        tempId: c.tempId,
         appName: c.appName,
         username: c.username,
         password: c.password,
@@ -153,6 +158,7 @@ Page({
       step: 0,
       pasteText: '',
       source: '',
+      useLlm: false,
       tooLong: false,
       candidates: [],
       selectedCount: 0,

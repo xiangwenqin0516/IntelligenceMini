@@ -11,10 +11,15 @@ function resetAuthRedirect() {
   authRedirecting = false
 }
 
-/** 统一处理 401：清 token + 去重跳登录 */
+/**
+ * 统一处理 401：清除 token + 去重跳登录。
+ * 带 skipAuthRedirect 的请求（/auth/* 登录类接口）401 时只 reject，不清 token、不跳转，
+ * 避免登录失败把已登录用户的会话静默踢下线。
+ */
 function handleUnauthorized(options) {
+  if (options && options.skipAuthRedirect) return
   storage.clearToken()
-  if ((options && options.skipAuthRedirect) || authRedirecting) return
+  if (authRedirecting) return
   authRedirecting = true
   wx.reLaunch({
     url: '/pages/login/index',
@@ -32,7 +37,9 @@ function handleUnauthorized(options) {
  *   - 请求自动注入 `Authorization: Bearer <token>`
  *   - 响应体 `{ code, message, data }`，code === 0 才算成功，直接 resolve(data)
  *   - 业务错误 code !== 0：toast 提示 + reject
- *   - HTTP 401：清 token + 跳登录
+ *   - HTTP 401：清 token + 跳登录；带 skipAuthRedirect 的登录类请求只 reject，
+ *     不清 token、不跳转（避免把已登录用户静默踢下线）
+ *   - 其它非 2xx 状态码与非标准响应体（如 HTML/纯文本）一律 reject
  *
  * @param {Object} options
  * @param {string} options.url      相对 API_BASE 的路径，如 '/vault/items'
@@ -48,7 +55,10 @@ function request(options) {
     url = config.API_BASE.replace(/\/$/, '') + url
   }
 
-  var header = Object.assign({ 'Content-Type': 'application/json' }, options.header || {})
+  var header = Object.assign(
+    { 'Content-Type': 'application/json', 'X-Client-Source': 'MINI' },
+    options.header || {}
+  )
   var token = storage.getToken()
   if (token) header.Authorization = 'Bearer ' + token
 
@@ -75,24 +85,35 @@ function request(options) {
           return reject(new Error('服务端错误'))
         }
 
-        // 统一响应结构 { code, message, data }
-        if (body && typeof body === 'object' && body.code !== undefined) {
-          if (body.code === 0) {
-            return resolve(body.data)
-          }
-          var msg = body.message || '操作失败'
+        // 其它非 2xx（如 404 返回 HTML）不作为数据 resolve 给调用方
+        if (res.statusCode < 200 || res.statusCode >= 300) {
+          var httpMsg = '请求失败（' + res.statusCode + '）'
           if (!options.silent) {
-            wx.showToast({ title: msg, icon: 'none', duration: 2200 })
+            wx.showToast({ title: httpMsg, icon: 'none' })
           }
-          // 业务码必须带给调用方：例如 wx-login 未绑定要靠 1034 决定跳绑定页，
-          // 只靠 message 字符串判断既脆弱又无法国际化。
-          var bizErr = new Error(msg)
-          bizErr.code = body.code
-          bizErr.data = body.data
-          return reject(bizErr)
+          var httpErr = new Error(httpMsg)
+          httpErr.statusCode = res.statusCode
+          return reject(httpErr)
         }
 
-        resolve(body)
+        // 统一响应结构 { code, message, data }；非标准响应体（HTML/纯文本等）一律 reject
+        if (!body || typeof body !== 'object' || body.code === undefined) {
+          return reject(new Error('响应格式错误'))
+        }
+
+        if (body.code === 0) {
+          return resolve(body.data)
+        }
+        var msg = body.message || '操作失败'
+        if (!options.silent) {
+          wx.showToast({ title: msg, icon: 'none', duration: 2200 })
+        }
+        // 业务码必须带给调用方：例如 wx-login 未绑定要靠 1034 决定跳绑定页，
+        // 只靠 message 字符串判断既脆弱又无法国际化。
+        var bizErr = new Error(msg)
+        bizErr.code = body.code
+        bizErr.data = body.data
+        return reject(bizErr)
       },
       fail: function (err) {
         var msg = err && err.errMsg ? err.errMsg : '网络错误'
@@ -155,7 +176,7 @@ function del(url, options) {
  */
 function upload(url, filePath, name, fileName, options) {
   var opts = Object.assign({}, options || {})
-  var header = {}
+  var header = { 'X-Client-Source': 'MINI' }
   var token = storage.getToken()
   if (token) header.Authorization = 'Bearer ' + token
 

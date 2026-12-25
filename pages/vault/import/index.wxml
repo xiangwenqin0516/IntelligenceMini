@@ -13,7 +13,7 @@
   <block wx:if="{{step === 0}}">
     <view class="card">
       <view class="notice">
-        把手机备忘录、应用设置邮件等内容一次性粘贴进来，系统会用 LLM 智能识别账号密码。
+        把手机备忘录、应用设置邮件等内容一次性粘贴进来，默认本地正则解析，完全离线；开启 AI 解析后会发送文本到 MiniMax。
       </view>
 
       <view class="field">
@@ -31,10 +31,18 @@
           placeholder="支持任意格式，例如：&#10;&#10;小米账号&#10;用户名：13800138000&#10;密码：MyP@ssw0rd"
         />
         <view class="row-between">
-          <text class="field__hint">每组用空行分隔效果最佳，LLM 会自动识别</text>
+          <text class="field__hint">每组用空行分隔效果最佳</text>
           <text class="field__hint">{{pasteText.length}} / {{maxText}}</text>
         </view>
         <text class="field__error" wx:if="{{tooLong}}">内容超出 {{maxText}} 字符上限</text>
+      </view>
+
+      <view class="field">
+        <view class="row-between">
+          <text class="field__label">启用 AI 解析（会把文本发送到 MiniMax）</text>
+          <switch checked="{{useLlm}}" bindchange="onToggleLlm" />
+        </view>
+        <text class="field__hint">不开启则使用本地正则解析，完全离线</text>
       </view>
 
       <!-- 模型报错等失败原因（后端会把模型原始报错信息带回来） -->
@@ -58,7 +66,7 @@
         <view class="mini-stat"><text class="mini-stat__v">{{stats.totalCandidates}}</text><text class="mini-stat__l">识别候选</text></view>
         <view class="mini-stat"><text class="mini-stat__v" style="color:#389e0d;">{{stats.highConfidence}}</text><text class="mini-stat__l">高置信度</text></view>
         <view class="mini-stat" wx:if="{{stats.lowConfidence > 0}}"><text class="mini-stat__v" style="color:#d46b08;">{{stats.lowConfidence}}</text><text class="mini-stat__l">需检查</text></view>
-        <text class="tag tag--blue">解析方式：{{parseMethod === 'llm-or-regex' ? 'LLM + 正则兜底' : '正则'}}</text>
+        <text class="tag tag--blue">解析方式：{{parseMethod === 'llm' ? 'AI 解析' : '本地正则'}}</text>
       </view>
       <view class="notice notice--warn" wx:if="{{stats.lowConfidence > 0}}">
         有 {{stats.lowConfidence}} 条置信度较低，请仔细核对后再导入

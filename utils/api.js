@@ -58,7 +58,8 @@ const vault = {
 
   // 粘贴导入
   // silent: 失败原因统一由页面用错误框展示（模型报错信息可能很长，toast 放不下）
-  parseTextImport: (text, source) => http.post('/vault/import/text', { text, source }, { silent: true }),
+  parseTextImport: (text, source, useLlm) =>
+    http.post('/vault/import/text', { text, source, useLlm }, { silent: true }),
   commitImport: (items) => http.post('/vault/import/commit', { items }),
 
   // TOTP 两步验证：返回 { code, secondsRemaining, period }（密钥不下发）
