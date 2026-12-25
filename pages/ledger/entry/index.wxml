@@ -160,7 +160,7 @@
           bindinput="onMetaInput" data-key="{{item.key}}" placeholder="请输入" />
 
         <textarea wx:elif="{{item.type === 'text'}}" class="textarea" value="{{item.value}}"
-          bindinput="onMetaInput" data-key="{{item.key}}" placeholder="请输入" />
+          bindinput="onMetaInput" data-key="{{item.key}}" placeholder="请输入" maxlength="500" />
 
         <view wx:elif="{{item.type === 'boolean'}}" class="row gap-s">
           <switch checked="{{item.value}}" bindchange="onMetaSwitch" data-key="{{item.key}}" color="#1677ff"

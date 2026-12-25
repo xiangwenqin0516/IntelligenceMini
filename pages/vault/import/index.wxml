@@ -28,6 +28,7 @@
           style="min-height:400rpx;font-family:Menlo,Consolas,monospace;font-size:24rpx;"
           value="{{pasteText}}"
           bindinput="onTextInput"
+          maxlength="{{maxText}}"
           placeholder="支持任意格式，例如：&#10;&#10;小米账号&#10;用户名：13800138000&#10;密码：MyP@ssw0rd"
         />
         <view class="row-between">
