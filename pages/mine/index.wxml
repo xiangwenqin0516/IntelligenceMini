@@ -71,7 +71,8 @@
   <text class="muted" style="display:block;text-align:center;font-size:22rpx;">百宝箱 · 微信小程序</text>
 
   <!-- 修改密码弹层 -->
-  <view class="mask" wx:if="{{pwdVisible}}" catchtouchmove="noop">
+  <view class="mask" wx:if="{{pwdVisible}}">
+    <view class="mask__bg" catchtouchmove="noop"></view>
     <view class="sheet">
       <view class="sheet__title">
         <text>修改密码</text>
@@ -96,7 +97,8 @@
   </view>
 
   <!-- 微信绑定 / 解绑弹层 -->
-  <view class="mask" wx:if="{{wxSheetVisible}}" catchtouchmove="noop">
+  <view class="mask" wx:if="{{wxSheetVisible}}">
+    <view class="mask__bg" catchtouchmove="noop"></view>
     <view class="sheet">
       <view class="sheet__title">
         <text>{{wxMode === 'unbind' ? '解绑微信' : '绑定微信'}}</text>

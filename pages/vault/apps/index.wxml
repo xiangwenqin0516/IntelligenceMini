@@ -29,7 +29,8 @@
   </view>
 
   <!-- 新建 / 编辑弹层 -->
-  <view class="mask" wx:if="{{sheetVisible}}" catchtouchmove="noop">
+  <view class="mask" wx:if="{{sheetVisible}}">
+    <view class="mask__bg" catchtouchmove="noop"></view>
     <view class="sheet">
       <view class="sheet__title">
         <text>{{editing ? '编辑应用' : '新建应用'}}</text>

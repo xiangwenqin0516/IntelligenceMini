@@ -28,7 +28,8 @@
   </view>
 
   <!-- 新建 / 编辑用户组 -->
-  <view class="mask" wx:if="{{sheetVisible}}" catchtouchmove="noop">
+  <view class="mask" wx:if="{{sheetVisible}}">
+    <view class="mask__bg" catchtouchmove="noop"></view>
     <view class="sheet">
       <view class="sheet__title">
         <text>{{editing ? '编辑用户组' : '新建用户组'}}</text>
@@ -47,7 +48,8 @@
   </view>
 
   <!-- 成员管理 -->
-  <view class="mask" wx:if="{{memberVisible}}" catchtouchmove="noop">
+  <view class="mask" wx:if="{{memberVisible}}">
+    <view class="mask__bg" catchtouchmove="noop"></view>
     <view class="sheet">
       <view class="sheet__title">
         <text>成员管理 · {{currentGroup ? currentGroup.name : ''}}</text>

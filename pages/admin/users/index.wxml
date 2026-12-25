@@ -36,7 +36,8 @@
   </view>
 
   <!-- 新建 / 编辑用户 -->
-  <view class="mask" wx:if="{{sheetVisible}}" catchtouchmove="noop">
+  <view class="mask" wx:if="{{sheetVisible}}">
+    <view class="mask__bg" catchtouchmove="noop"></view>
     <view class="sheet">
       <view class="sheet__title">
         <text>{{editing ? '编辑用户' : '新建用户'}}</text>
@@ -86,7 +87,8 @@
   </view>
 
   <!-- 重置密码 -->
-  <view class="mask" wx:if="{{pwdVisible}}" catchtouchmove="noop">
+  <view class="mask" wx:if="{{pwdVisible}}">
+    <view class="mask__bg" catchtouchmove="noop"></view>
     <view class="sheet">
       <view class="sheet__title">
         <text>重置密码{{pwdTarget ? ' - ' + pwdTarget.username : ''}}</text>

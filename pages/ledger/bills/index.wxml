@@ -47,7 +47,8 @@
   </view>
 
   <!-- 新建 / 编辑 -->
-  <view class="mask" wx:if="{{sheetVisible}}" catchtouchmove="noop">
+  <view class="mask" wx:if="{{sheetVisible}}">
+    <view class="mask__bg" catchtouchmove="noop"></view>
     <view class="sheet">
       <view class="sheet__title">
         <text>{{editingId ? '编辑周期账单' : '新建周期账单'}}</text>

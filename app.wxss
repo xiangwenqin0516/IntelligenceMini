@@ -241,13 +241,25 @@ view, text, button, input, textarea, picker, scroll-view {
   display: flex;
   align-items: flex-end;
 }
+/* 背景拦截层：只负责吃掉遮罩上的 touchmove（防止底层页面跟着滚）。
+   不能把 catchtouchmove 挂在 .mask 上，否则会连 .sheet 自身的滚动一起禁掉 */
+.mask__bg {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+}
 .sheet {
+  position: relative;
   width: 100%;
   max-height: 86vh;
   background: #fff;
   border-radius: 24rpx 24rpx 0 0;
   padding: 28rpx 24rpx calc(28rpx + env(safe-area-inset-bottom));
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
 }
 .sheet__title {
   font-size: 32rpx;
