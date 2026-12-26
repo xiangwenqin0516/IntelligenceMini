@@ -98,6 +98,9 @@ Page({
             appName: it.appName,
             icon,
             username: it.username,
+            // 用户名加密着但本次请求没带对密钥 → 解不出来
+            locked: !!it.locked,
+            usernameEncrypted: !!it.usernameEncrypted,
             plainPassword: masked ? '' : it.password,
             revealed: !masked,
             url: it.url || '',

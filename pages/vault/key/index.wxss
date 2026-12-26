@@ -1,0 +1,4 @@
+/* 密钥设置页：样式复用全局的 card / field / btn / tag，这里只补少量局部规则 */
+.field__label {
+  display: block;
+}

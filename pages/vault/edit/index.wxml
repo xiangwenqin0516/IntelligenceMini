@@ -15,6 +15,19 @@
     <view class="field">
       <text class="field__label">用户名 / 账号<span class="req">*</span></text>
       <input class="input" value="{{username}}" bindinput="onInput" data-field="username" placeholder="请输入用户名" />
+      <view class="row-between mt-s">
+        <text class="field__label" style="margin:0;">加密用户名</text>
+        <switch checked="{{encryptUsername}}" bindchange="onToggleEncryptUsername" color="#1677ff" style="transform:scale(0.8);" />
+      </view>
+      <text class="field__hint" wx:if="{{locked}}">
+        该条目的用户名是加密存储的，当前没有可用的保管箱密钥，无法读取也无法保存。请到「保管箱密钥」解锁。
+      </text>
+      <text class="field__hint" wx:elif="{{usernameEncrypted}}">
+        用户名已加密入库，数据库里看不到明文。
+      </text>
+      <text class="field__hint" wx:else>
+        开启后用户名也用加密方式存进数据库，数据库里看不到明文。
+      </text>
     </view>
 
     <view class="field">

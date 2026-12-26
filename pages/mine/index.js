@@ -90,6 +90,10 @@ Page({
     wx.navigateTo({ url: '/pages/register/index' })
   },
 
+  onGoVaultKey() {
+    wx.navigateTo({ url: '/pages/vault/key/index' })
+  },
+
   // ---------- 修改密码 ----------
   onChangePassword() {
     this.setData({

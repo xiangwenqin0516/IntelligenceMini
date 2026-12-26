@@ -11,6 +11,7 @@
     "pages/vault/edit/index",
     "pages/vault/apps/index",
     "pages/vault/import/index",
+    "pages/vault/key/index",
     "pages/vehicle/detail/index",
     "pages/vehicle/record/index",
     "pages/vehicle/categories/index",

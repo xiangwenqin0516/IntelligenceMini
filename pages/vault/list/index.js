@@ -90,6 +90,8 @@ Page({
             appName: it.appName,
             icon: iconMap[it.appId] || '📦',
             username: it.username,
+            // 用户名被加密且本次请求没带对密钥 → 解不出来
+            locked: !!it.locked,
             password: it.password,
             plainPassword: masked ? '' : it.password,
             revealed: !masked,
@@ -148,7 +150,9 @@ Page({
   },
 
   onCopyUsername(e) {
-    clipboard.copyWithAutoClear(e.currentTarget.dataset.text, '用户名')
+    const text = e.currentTarget.dataset.text
+    if (!text) return
+    clipboard.copyWithAutoClear(text, '用户名')
   },
 
   onCopyText(e) {
@@ -184,6 +188,10 @@ Page({
 
   onGoImport() {
     wx.navigateTo({ url: '/pages/vault/import/index' })
+  },
+
+  onGoKeySettings() {
+    wx.navigateTo({ url: '/pages/vault/key/index' })
   },
 
   onEdit(e) {

@@ -1,5 +1,6 @@
 const config = require('../config/index')
 const storage = require('./storage')
+const base64 = require('./base64')
 
 /**
  * 登录失效重定向锁：并发多个请求同时 401 时只跳一次登录页，
@@ -9,6 +10,30 @@ var authRedirecting = false
 
 function resetAuthRedirect() {
   authRedirecting = false
+}
+
+/**
+ * 保管箱自定义密钥的请求头名。
+ * 值为密钥 UTF-8 字节的 Base64（HTTP 头只能安全承载 ASCII）。
+ */
+var VAULT_KEY_HEADER = 'X-Vault-Key'
+
+/**
+ * 是否是保管箱接口：只有保管箱接口才允许带上自定义密钥。
+ * 避免把密钥发到与保管箱无关的接口上。
+ */
+function isVaultPath(url) {
+  return typeof url === 'string' && url.indexOf('/vault/') !== -1
+}
+
+/**
+ * 取本次请求要带的保管箱密钥（Base64）。
+ * 用户没有启用自定义密钥时返回空字符串（不带头）。
+ */
+function vaultKeyHeaderValue() {
+  var key = storage.getVaultKey()
+  if (!key) return ''
+  return base64.encode(key)
 }
 
 /**
@@ -61,6 +86,13 @@ function request(options) {
   )
   var token = storage.getToken()
   if (token) header.Authorization = 'Bearer ' + token
+
+  // 保管箱自定义密钥：只在保管箱接口上带，且用户已在本机保存密钥时才带。
+  // 显式传入的 header 优先（用于「停用密钥」这类需要指定旧密钥的请求）。
+  if (isVaultPath(options.url) && !header[VAULT_KEY_HEADER]) {
+    var vaultKey = vaultKeyHeaderValue()
+    if (vaultKey) header[VAULT_KEY_HEADER] = vaultKey
+  }
 
   return new Promise(function (resolve, reject) {
     wx.request({
@@ -160,6 +192,11 @@ function put(url, data, options) {
   return request(opts)
 }
 
+/**
+ * DELETE 请求。
+ * @param {string} url
+ * @param {Object} [options] 支持 options.data（请求体）、options.header、options.silent
+ */
 function del(url, options) {
   var opts = Object.assign({}, options || {})
   opts.url = url

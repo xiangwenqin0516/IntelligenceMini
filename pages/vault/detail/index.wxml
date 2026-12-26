@@ -13,8 +13,9 @@
 
       <view class="detail__row">
         <text class="detail__label">用户名</text>
-        <text class="detail__value mono grow">{{item.username}}</text>
-        <text class="detail__btn" data-text="{{item.username}}" bindtap="onCopy">复制</text>
+        <text class="detail__value mono grow" wx:if="{{!item.locked}}">{{item.username}}</text>
+        <text class="detail__value grow" wx:else>🔒 已加密，需在「保管箱密钥」中解锁</text>
+        <text class="detail__btn" wx:if="{{!item.locked}}" data-text="{{item.username}}" bindtap="onCopy">复制</text>
       </view>
 
       <view class="detail__row">

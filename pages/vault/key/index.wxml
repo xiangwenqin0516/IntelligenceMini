@@ -1,0 +1,128 @@
+<view class="page">
+  <view class="loading" wx:if="{{loading}}">加载中…</view>
+
+  <block wx:else>
+    <!-- 状态 -->
+    <view class="card">
+      <view class="card__title card__title--sm">
+        <text>自定义密钥</text>
+        <text class="tag {{enabled ? 'tag--blue' : ''}}">{{enabled ? '已启用' : '未启用'}}</text>
+      </view>
+
+      <text class="field__hint" wx:if="!enabled">
+        启用后，条目用你自己设定的密钥加密。密钥只保存在这台设备上，服务端只留盐和校验值——
+        就算整个数据库被拖走，没有你的密钥也解不开任何条目。
+      </text>
+
+      <block wx:else>
+        <view class="row gap-s" style="flex-wrap:wrap;">
+          <text class="tag tag--blue">启用于 {{createdAt}}</text>
+          <text class="tag" wx:if="{{updatedAt !== createdAt}}">更新于 {{updatedAt}}</text>
+        </view>
+        <text class="field__hint" wx:if="{{keyValid === true}}">
+          本机已保存密钥，保管箱可以正常解密。
+        </text>
+        <text class="field__hint" wx:elif="{{keyValid === false}}">
+          本机保存的密钥已失效（可能换过密钥），请重新输入。
+        </text>
+        <text class="field__hint" wx:else>
+          本机还没保存密钥，换设备或清缓存后需要重新输入才能解密。
+        </text>
+      </block>
+
+      <view class="row gap-s mt-m">
+        <button class="btn btn--sm" bindtap="onToggleLocal">
+          {{showLocal ? '收起' : '在本机输入密钥'}}
+        </button>
+      </view>
+
+      <view class="mt-m" wx:if="{{showLocal}}">
+        <view class="field">
+          <text class="field__label">保管箱密钥</text>
+          <input
+            class="input"
+            password
+            value="{{localKey}}"
+            bindinput="onInput"
+            data-field="localKey"
+            placeholder="输入你设置的密钥"
+          />
+        </view>
+        <view class="row gap-s">
+          <button class="btn btn--primary btn--sm" bindtap="onSaveLocal" loading="{{submitting}}" disabled="{{submitting}}">
+            保存并验证
+          </button>
+          <button class="btn btn--sm" bindtap="onForgetLocal">清除本机密钥</button>
+        </view>
+      </view>
+    </view>
+
+    <!-- 启用 / 更换 -->
+    <view class="card">
+      <view class="card__title card__title--sm">{{enabled ? '更换密钥' : '启用自定义密钥'}}</view>
+
+      <view class="field" wx:if="{{enabled}}">
+        <text class="field__label">当前密钥<span class="req">*</span></text>
+        <input
+          class="input"
+          password
+          value="{{currentKey}}"
+          bindinput="onInput"
+          data-field="currentKey"
+          placeholder="更换 / 停用都需要它"
+        />
+        <text class="field__hint">没有当前密钥就无法解开存量条目，服务端会拒绝更换。</text>
+      </view>
+
+      <view class="field">
+        <text class="field__label">{{enabled ? '新密钥' : '保管箱密钥'}}<span class="req">*</span></text>
+        <input
+          class="input"
+          password
+          value="{{newKey}}"
+          bindinput="onInput"
+          data-field="newKey"
+          placeholder="至少 8 个字符"
+        />
+      </view>
+
+      <view class="field">
+        <text class="field__label">确认密钥<span class="req">*</span></text>
+        <input
+          class="input"
+          password
+          value="{{confirmKey}}"
+          bindinput="onInput"
+          data-field="confirmKey"
+          placeholder="再输入一次"
+        />
+      </view>
+
+      <view class="row-between">
+        <text class="field__label" style="margin:0;">同时加密已有条目的用户名</text>
+        <switch checked="{{encryptUsernames}}" bindchange="onToggleEncryptUsernames" color="#1677ff" style="transform:scale(0.8);" />
+      </view>
+      <text class="field__hint">关掉后，已有条目的用户名仍以明文保存；密码始终是加密的。</text>
+
+      <button
+        class="btn btn--primary btn--block mt-m"
+        bindtap="{{enabled ? 'onChangeKey' : 'onEnable'}}"
+        loading="{{submitting}}"
+        disabled="{{submitting}}"
+      >
+        {{enabled ? '更换密钥' : '启用密钥'}}
+      </button>
+    </view>
+
+    <!-- 停用 -->
+    <view class="card" wx:if="{{enabled}}">
+      <view class="card__title card__title--sm">停用自定义密钥</view>
+      <text class="field__hint">
+        停用后所有条目改回由服务器主密钥加密，服务器可以解开它们。填入当前密钥后点下面的按钮。
+      </text>
+      <button class="btn btn--danger btn--block mt-m" bindtap="onDisable" loading="{{submitting}}" disabled="{{submitting}}">
+        停用密钥
+      </button>
+    </view>
+  </block>
+</view>

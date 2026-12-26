@@ -29,10 +29,13 @@
     <button class="btn btn--sm" style="flex: 0 0 auto; width: auto;" bindtap="onSearch">搜索</button>
   </view>
 
-  <!-- 显示所有密码 -->
-  <view class="row gap-m mt-s" style="justify-content:flex-end;">
-    <text class="muted">显示所有密码</text>
-    <switch checked="{{showAll}}" bindchange="onToggleShowAll" color="#1677ff" style="transform:scale(0.8);" />
+  <!-- 显示所有密码 + 密钥入口 -->
+  <view class="row-between mt-s">
+    <text class="item__link" bindtap="onGoKeySettings">🔐 保管箱密钥</text>
+    <view class="row gap-m">
+      <text class="muted">显示所有密码</text>
+      <switch checked="{{showAll}}" bindchange="onToggleShowAll" color="#1677ff" style="transform:scale(0.8);" />
+    </view>
   </view>
 
   <!-- 列表 -->
@@ -51,8 +54,9 @@
 
         <view class="item__row">
           <text class="item__label">用户名</text>
-          <text class="item__value mono grow ellipsis">{{item.username}}</text>
-          <text class="item__icon-btn" data-text="{{item.username}}" bindtap="onCopyUsername">复制</text>
+          <text class="item__value mono grow ellipsis" wx:if="{{!item.locked}}">{{item.username}}</text>
+          <text class="item__value grow" wx:else>🔒 已加密，需在「保管箱密钥」中解锁</text>
+          <text class="item__icon-btn" data-text="{{item.username}}" bindtap="onCopyUsername" wx:if="{{!item.locked}}">复制</text>
         </view>
 
         <view class="item__row">

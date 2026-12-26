@@ -1,4 +1,5 @@
 const http = require('./request')
+const base64 = require('./base64')
 
 /**
  * 后端接口封装。
@@ -55,6 +56,27 @@ const vault = {
   createItem: (data) => http.post('/vault/items', data),
   updateItem: (id, data) => http.put('/vault/items/' + id, data),
   deleteItem: (id) => http.del('/vault/items/' + id),
+
+  // 自定义密钥
+  // 状态：{ enabled, keyValid, createdAt, updatedAt }
+  // keyValid 为 true/false 表示本机带来的密钥对不对；null 表示没带密钥
+  keyStatus: () => http.get('/vault/key'),
+  // 启用（首次）或更换密钥（需带 currentKey）
+  // encryptUsernames：是否把已有条目的用户名也一并加密，默认 true
+  enableKey: (key, currentKey, encryptUsernames) =>
+    http.post('/vault/key', {
+      key,
+      currentKey: currentKey || undefined,
+      encryptUsernames: encryptUsernames === undefined ? true : encryptUsernames,
+    }),
+  // 停用密钥（需带当前密钥）
+  // 密钥放在 X-Vault-Key 请求头里：wx.request 对 DELETE 带 body 的支持不够稳，
+  // 后端两种方式都接受（请求体 / 请求头）
+  disableKey: (currentKey) =>
+    http.del('/vault/key', {
+      data: { currentKey },
+      header: { 'X-Vault-Key': base64.encode(currentKey || '') },
+    }),
 
   // 粘贴导入
   // silent: 失败原因统一由页面用错误框展示（模型报错信息可能很长，toast 放不下）

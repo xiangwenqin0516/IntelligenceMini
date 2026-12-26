@@ -18,16 +18,45 @@ Page({
     totpSecret: '',
     hasTotp: false,
     submitting: false,
+
+    // 是否把用户名也加密入库（条目级开关）
+    encryptUsername: false,
+    // 条目当前的用户名是否加密着（编辑时回显）
+    usernameEncrypted: false,
+    // 本次加载是否因为缺密钥而拿不到用户名
+    locked: false,
+    // 是否已启用自定义密钥（新建时默认加密用户名）
+    customKeyEnabled: false,
   },
 
   onLoad(options) {
     const id = options.id ? Number(options.id) : null
     this.setData({ id, isEdit: !!id })
+    this.loadKeyStatus()
     if (id) {
       this.loadItem(id)
     } else {
       this.loadApps()
     }
+  },
+
+  /**
+   * 查询服务端是否启用了自定义密钥。
+   * 启用了 → 新建条目默认把用户名也加密（否则用户名会以明文躺在库里，
+   * 自定义密钥的意义就打了折扣）；用户仍可手动关掉。
+   */
+  loadKeyStatus() {
+    api.vault
+      .keyStatus()
+      .then((s) => {
+        const enabled = !!(s && s.enabled)
+        this.setData({ customKeyEnabled: enabled })
+        // 新建时按服务端状态给默认值；编辑时以条目自身的开关为准
+        if (!this.data.isEdit) {
+          this.setData({ encryptUsername: enabled })
+        }
+      })
+      .catch(() => {})
   },
 
   onShow() {
@@ -67,6 +96,10 @@ Page({
           url: it.url || '',
           notes: it.notes || '',
           hasTotp: !!it.hasTotp,
+          // 编辑时回显条目自身的开关
+          usernameEncrypted: !!it.usernameEncrypted,
+          encryptUsername: !!it.usernameEncrypted,
+          locked: !!it.locked,
         })
         this.loadApps(it.appId)
       })
@@ -127,6 +160,11 @@ Page({
     this.setData({ appIndex: Number(e.detail.value) })
   },
 
+  // ---------- 用户名加密开关 ----------
+  onToggleEncryptUsername(e) {
+    this.setData({ encryptUsername: !!e.detail.value })
+  },
+
   onGoApps() {
     wx.navigateTo({ url: '/pages/vault/apps/index' })
   },
@@ -135,6 +173,11 @@ Page({
     if (this.data.submitting) return
     const apps = this.data.apps
     if (!apps.length) return wx.showToast({ title: '请先创建应用', icon: 'none' })
+
+    // 条目用户名的密文解不出来（没带对密钥）→ 改了会把用户名写坏，直接拦住
+    if (this.data.locked) {
+      return wx.showToast({ title: '缺少保管箱密钥，请先在「保管箱密钥」中解锁', icon: 'none', duration: 2200 })
+    }
 
     const appId = apps[this.data.appIndex].id
     const username = (this.data.username || '').trim()
@@ -145,6 +188,8 @@ Page({
       username,
       url: (this.data.url || '').trim(),
       notes: (this.data.notes || '').trim(),
+      // 是否把用户名也加密入库（条目级开关）
+      encryptUsername: this.data.encryptUsername,
     }
 
     const password = this.data.password || ''

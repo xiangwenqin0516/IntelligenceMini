@@ -31,6 +31,13 @@
   <!-- 账号安全 -->
   <view class="card">
     <view class="card__title card__title--sm">账号安全</view>
+    <view class="menu" bindtap="onGoVaultKey">
+      <view class="grow">
+        <text class="menu__label">保管箱密钥</text>
+        <text class="menu__sub">用你自己的密钥加密保管箱，服务器也解不开</text>
+      </view>
+      <text class="menu__arrow">›</text>
+    </view>
     <view class="menu" wx:if="{{wxLoaded && wxBound}}" bindtap="onOpenWxUnbind">
       <view class="grow">
         <text class="menu__label">微信已绑定</text>
