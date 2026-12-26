@@ -37,7 +37,7 @@ Page({
     showImport: false,
     importKey: '',
 
-    // 使用指南（默认展开：第一次用的人最需要它）
+    // 使用指南（默认展开：第一次用的人最需要它；看过之后按 flag 收起）
     showGuide: true,
 
     submitting: false,
@@ -45,6 +45,12 @@ Page({
   },
 
   onLoad() {
+    // 第一次进来展开指南（普通用户最需要它），并记住"看过"；
+    // 之后默认收起，别把下面的启用/备份/停用按钮挤到屏幕外。
+    const seen = storage.getFlag('vault_guide_seen', false)
+    const show = !seen
+    this.setData({ showGuide: show })
+    if (show) storage.setFlag('vault_guide_seen', true)
     this.load()
   },
 
@@ -88,7 +94,10 @@ Page({
 
   // ---------- 使用指南 ----------
   onToggleGuide() {
-    this.setData({ showGuide: !this.data.showGuide })
+    const next = !this.data.showGuide
+    this.setData({ showGuide: next })
+    // 展开过一次就记住：以后默认收起
+    if (next) storage.setFlag('vault_guide_seen', true)
   },
 
   // ---------- 启用 ----------

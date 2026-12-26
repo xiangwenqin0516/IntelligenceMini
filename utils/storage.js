@@ -51,20 +51,47 @@ function setFlag(key, value) {
  *
  * 服务端只保存盐与校验密文，密钥本身永远不落库、不上云。
  * 每次保管箱请求把它放进 X-Vault-Key 请求头（Base64 编码的 UTF-8 字节）。
+ *
+ * 按账号分槽存放（键名带 user id）：同一台设备登录不同账号时，
+ * A 的密钥不会被带到 B 的请求上去（否则会被服务端判成"密钥不正确"）。
+ * 用 user id 而不是用户名做槽位，是因为用户可以改自己的用户名。
  */
+function currentUserId() {
+  const u = getUser()
+  return (u && u.id) || ''
+}
+
+/** 某个账号的保管箱密钥在本机的存储键 */
+function vaultKeySlot(userId) {
+  return VAULT_KEY + '_' + userId
+}
+
 function getVaultKey() {
-  return wx.getStorageSync(VAULT_KEY) || ''
+  const uid = currentUserId()
+  if (!uid) return ''
+  // 兼容旧版本：以前是全局一把密钥，迁移到当前账号的槽位
+  const legacy = wx.getStorageSync(VAULT_KEY)
+  if (legacy && typeof legacy === 'string') {
+    wx.setStorageSync(vaultKeySlot(uid), legacy)
+    wx.removeStorageSync(VAULT_KEY)
+    return legacy
+  }
+  return wx.getStorageSync(vaultKeySlot(uid)) || ''
 }
 
 function setVaultKey(key) {
-  if (!key) {
-    wx.removeStorageSync(VAULT_KEY)
+  const uid = currentUserId()
+  if (!key || !uid) {
+    if (uid) wx.removeStorageSync(vaultKeySlot(uid))
     return
   }
-  wx.setStorageSync(VAULT_KEY, key)
+  wx.setStorageSync(vaultKeySlot(uid), key)
 }
 
 function clearVaultKey() {
+  const uid = currentUserId()
+  if (uid) wx.removeStorageSync(vaultKeySlot(uid))
+  // 顺手清掉旧版本的全局键
   wx.removeStorageSync(VAULT_KEY)
 }
 
