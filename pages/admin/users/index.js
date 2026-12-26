@@ -6,6 +6,10 @@ const ROLES = [
   { value: 'ADMIN', label: '管理员' },
 ]
 
+// 用户名修改冷却天数：一个月内只允许改一次
+const USERNAME_COOLDOWN_DAYS = 30
+const USERNAME_COOLDOWN_MS = USERNAME_COOLDOWN_DAYS * 24 * 3600 * 1000
+
 Page({
   data: {
     users: [],
@@ -21,6 +25,11 @@ Page({
     roles: ROLES,
     roleIndex: 0,
     form: { username: '', password: '', displayName: '', email: '', role: 'USER', status: 1 },
+
+    // 用户名冷却：30 天内改过就不能再改
+    usernameLocked: false,
+    usernameNextText: '',
+    usernameChangedText: '',
 
     // 重置密码弹窗
     pwdVisible: false,
@@ -76,6 +85,9 @@ Page({
       sheetVisible: true,
       editing: null,
       roleIndex: 0,
+      usernameLocked: false,
+      usernameNextText: '',
+      usernameChangedText: '',
       form: { username: '', password: '', displayName: '', email: '', role: 'USER', status: 1 },
     })
   },
@@ -88,10 +100,28 @@ Page({
     ROLES.forEach((r, i) => {
       if (r.value === u.role) roleIndex = i
     })
+    // 用户名冷却：最近一次改名后的 30 天内不允许再改
+    let usernameLocked = false
+    let usernameNextText = ''
+    let usernameChangedText = ''
+    if (u.usernameChangedAt) {
+      const last = fmt.parse(u.usernameChangedAt)
+      if (last && !isNaN(last.getTime())) {
+        usernameChangedText = fmt.formatDateTime(u.usernameChangedAt)
+        const next = last.getTime() + USERNAME_COOLDOWN_MS
+        if (next > Date.now()) {
+          usernameLocked = true
+          usernameNextText = fmt.formatDateTime(new Date(next))
+        }
+      }
+    }
     this.setData({
       sheetVisible: true,
       editing: u,
       roleIndex,
+      usernameLocked,
+      usernameNextText,
+      usernameChangedText,
       form: {
         username: u.username,
         password: '',
@@ -109,6 +139,8 @@ Page({
 
   onFormInput(e) {
     const field = e.currentTarget.dataset.field
+    // 冷却期内不允许改用户名
+    if (field === 'username' && this.data.usernameLocked) return
     this.setData({ ['form.' + field]: e.detail.value })
   },
 
@@ -127,7 +159,10 @@ Page({
     let payload
 
     if (this.data.editing) {
+      const username = (form.username || '').trim()
+      if (!username) return wx.showToast({ title: '请输入用户名', icon: 'none' })
       payload = {
+        username: username,
         displayName: (form.displayName || '').trim(),
         email: (form.email || '').trim(),
         role: form.role,
