@@ -37,6 +37,9 @@ Page({
     showImport: false,
     importKey: '',
 
+    // 使用指南（默认展开：第一次用的人最需要它）
+    showGuide: true,
+
     submitting: false,
     showLocal: false,
   },
@@ -81,6 +84,11 @@ Page({
 
   onToggleLocal() {
     this.setData({ showLocal: !this.data.showLocal, localKey: '' })
+  },
+
+  // ---------- 使用指南 ----------
+  onToggleGuide() {
+    this.setData({ showGuide: !this.data.showGuide })
   },
 
   // ---------- 启用 ----------

@@ -2,6 +2,116 @@
   <view class="loading" wx:if="{{loading}}">加载中…</view>
 
   <block wx:else>
+    <!-- 使用指南：给非技术用户看的第一份说明书 -->
+    <view class="card">
+      <view class="card__title card__title--sm">
+        <text>使用指南</text>
+        <text class="tag tag--blue">第一次用先看这里</text>
+      </view>
+      <text class="field__hint">
+        「本机密钥」= 你自己设定的那串字符，只保存在这台设备上，服务器只留一把「锁」，
+        连你的条目都解不开。平时用保管箱不用手动输入，小程序会自动带上它。
+      </text>
+
+      <view class="row gap-s mt-m">
+        <button class="btn btn--sm" bindtap="onToggleGuide">
+          {{showGuide ? '收起指南' : '展开图文步骤（约 2 分钟）'}}
+        </button>
+      </view>
+
+      <view class="mt-m" wx:if="{{showGuide}}">
+        <view class="guide__example">
+          <text class="strong">举个例子（照着做一遍就会）</text>
+          <text class="field__hint">
+            小王在 iPhone 上存了「京东 / wangxiaowang / Abc@1234」，密钥用 MyVault#2026
+          </text>
+        </view>
+
+        <view class="guide__step">
+          <view class="guide__num">1</view>
+          <view class="grow">
+            <text class="strong">开启：在「启用自定义密钥」里把密钥输入两遍</text>
+            <text class="field__hint">两遍必须一样，点「启用密钥」后会提示「已启用」，密钥自动存在这台手机上。</text>
+          </view>
+        </view>
+
+        <view class="guide__step">
+          <view class="guide__num">2</view>
+          <view class="grow">
+            <text class="strong">备份（这一步别省）</text>
+            <text class="field__hint">
+              同一页「备份与恢复」→ 点「导出密钥」→ 点「复制」存到备忘录/微信收藏，或点「保存到相册」存成图片。
+              这份备份就是备用钥匙：备份在，换手机才进得去。
+            </text>
+          </view>
+        </view>
+
+        <view class="guide__step">
+          <view class="guide__num">3</view>
+          <view class="grow">
+            <text class="strong">平时用：什么都不用多做</text>
+            <text class="field__hint">打开保管箱直接看密码、添加条目，密钥由小程序自动带上。</text>
+          </view>
+        </view>
+
+        <view class="guide__step">
+          <view class="guide__num">4</view>
+          <view class="grow">
+            <text class="strong">换手机：旧机导出 → 新机导入</text>
+            <text class="field__hint">
+              旧手机「导出密钥 → 复制」（或翻相册里那张图）→ 新手机「导入密钥」→ 粘贴 →「恢复并验证」→
+              提示「密钥正确，已恢复」，保管箱立刻恢复。
+            </text>
+          </view>
+        </view>
+
+        <view class="guide__qa mt-m">
+          <view class="guide__step">
+            <view class="guide__num">Q</view>
+            <view class="grow">
+              <text class="strong">换了手机条目全是 🔒？</text>
+              <text class="field__hint">正常现象，新手机还没有你的密钥，按第 4 步导入即可。</text>
+            </view>
+          </view>
+          <view class="guide__step">
+            <view class="guide__num">Q</view>
+            <view class="grow">
+              <text class="strong">提示「密钥不正确」？</text>
+              <text class="field__hint">点「去重新输入密钥」，输入你现在真正在用的那串。</text>
+            </view>
+          </view>
+          <view class="guide__step">
+            <view class="guide__num">Q</view>
+            <view class="grow">
+              <text class="strong">密钥忘了能找回吗？</text>
+              <text class="field__hint">找不回——服务器只存「锁」不存密钥，这正是它安全的原因。所以第 2 步别省。</text>
+            </view>
+          </view>
+          <view class="guide__step">
+            <view class="guide__num">Q</view>
+            <view class="grow">
+              <text class="strong">备份文件能发给别人吗？</text>
+              <text class="field__hint">能。拿到密钥就等于拿到你整个保管箱，请只自己留着。</text>
+            </view>
+          </view>
+          <view class="guide__step">
+            <view class="guide__num">Q</view>
+            <view class="grow">
+              <text class="strong">「停用自定义密钥」是干嘛的？</text>
+              <text class="field__hint">把条目改回由服务器加密（服务器能解开）；停用同样要输入当前密钥。</text>
+            </view>
+          </view>
+        </view>
+
+        <view class="guide__tip mt-m">
+          <text class="field__hint">
+            小建议：密钥至少 12 位，别用生日手机号；一个账号一把密钥，别和家人共用；
+            备份放两处（备忘录 + 一个私密位置），别只放相册。
+          </text>
+        </view>
+      </view>
+    </view>
+
     <!-- 状态 -->
     <view class="card">
       <view class="card__title card__title--sm">

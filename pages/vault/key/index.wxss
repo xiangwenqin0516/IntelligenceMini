@@ -2,3 +2,42 @@
 .field__label {
   display: block;
 }
+
+/* ---------- 使用指南（给非技术用户看的图文步骤） ---------- */
+.guide__example {
+  padding: 16rpx;
+  background: #f4f5f7;
+  border-radius: 8rpx;
+  margin-bottom: 16rpx;
+}
+
+.guide__step {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 16rpx;
+  margin-bottom: 16rpx;
+}
+
+.guide__num {
+  flex: none;
+  width: 44rpx;
+  height: 44rpx;
+  line-height: 44rpx;
+  text-align: center;
+  border-radius: 22rpx;
+  background: #1677ff;
+  color: #fff;
+  font-size: 24rpx;
+  font-weight: 600;
+}
+
+.guide__qa .guide__num {
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.guide__tip {
+  padding: 16rpx;
+  background: #fff7e6;
+  border-radius: 8rpx;
+}
