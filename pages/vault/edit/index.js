@@ -25,6 +25,8 @@ Page({
     usernameEncrypted: false,
     // 本次加载是否因为缺密钥而拿不到用户名
     locked: false,
+    // 本机保管箱密钥带了但不对（服务端 1104）
+    keyWrong: false,
     // 是否已启用自定义密钥（新建时默认加密用户名）
     customKeyEnabled: false,
   },
@@ -103,7 +105,10 @@ Page({
         })
         this.loadApps(it.appId)
       })
-      .catch(() => {})
+      .catch((err) => {
+        // 1104：本机保管箱密钥不对
+        this.setData({ keyWrong: !!(err && err.code === 1104) })
+      })
   },
 
   onInput(e) {

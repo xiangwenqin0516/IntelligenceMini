@@ -60,6 +60,14 @@
     </view>
   </block>
 
+  <!-- 保管箱密钥不正确（服务端 1104） -->
+  <view class="card" wx:elif="{{keyWrong}}">
+    <view class="detail__row">
+      <text class="detail__value grow">🔑 本机保存的保管箱密钥不正确，条目无法解密</text>
+    </view>
+    <button class="btn btn--primary btn--block mt-m" bindtap="onGoKeySettings">去重新输入密钥</button>
+  </view>
+
   <!-- 隐私授权弹窗（剪贴板接口） -->
   <view class="pmask" wx:if="{{privacyVisible}}" catchtouchmove="noop">
     <view class="pdialog">

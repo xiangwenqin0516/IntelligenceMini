@@ -90,6 +90,12 @@
       </view>
     </block>
 
+    <!-- 密钥不对时列表拿不到内容，不能再提示「还没有条目」 -->
+    <view class="empty" wx:elif="{{keyWrong}}">
+      <text class="empty__icon">🔑</text>
+      <text class="empty__text">保管箱密钥不正确，请点上方「去重新输入」</text>
+    </view>
+
     <view class="empty" wx:else>
       <text class="empty__icon">📭</text>
       <text class="empty__text">还没有条目，点下方「新建条目」开始</text>

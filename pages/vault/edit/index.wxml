@@ -2,6 +2,11 @@
   <view class="card">
     <view class="card__title">{{isEdit ? '编辑条目' : '新建条目'}}</view>
 
+    <!-- 保管箱密钥不正确（服务端 1104） -->
+    <view class="field__hint" wx:if="{{keyWrong}}" style="color:#cf1322;">
+      本机保存的保管箱密钥不正确，条目读不出来，也请勿在此保存。请到「保管箱密钥」重新输入。
+    </view>
+
     <view class="field">
       <text class="field__label">应用<span class="req">*</span></text>
       <picker mode="selector" range="{{apps}}" range-key="label" value="{{appIndex}}" bindchange="onAppChange" disabled="{{!apps.length}}">

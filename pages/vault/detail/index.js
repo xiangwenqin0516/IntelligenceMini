@@ -9,6 +9,8 @@ Page({
     id: null,
     item: null,
     loading: false,
+    // 保管箱密钥带了但不对（服务端 1104）：提示重新输入
+    keyWrong: false,
 
     // 隐私授权弹窗（内联实现，不再依赖自定义组件）
     privacyVisible: false,
@@ -112,7 +114,10 @@ Page({
         })
         this.refreshTotp()
       })
-      .catch(() => this.setData({ loading: false }))
+      .catch((err) => {
+        const wrongKey = !!(err && err.code === 1104)
+        this.setData({ loading: false, keyWrong: wrongKey })
+      })
   },
 
   // ---------- TOTP 两步验证码 ----------
@@ -208,6 +213,10 @@ Page({
 
   onEdit() {
     wx.navigateTo({ url: '/pages/vault/edit/index?id=' + this.data.id })
+  },
+
+  onGoKeySettings() {
+    wx.navigateTo({ url: '/pages/vault/key/index' })
   },
 
   onDelete() {
