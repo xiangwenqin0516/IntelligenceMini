@@ -23,6 +23,11 @@ Page({
     role: '',
     createdText: '',
 
+    // 服务端当前的值：用来判断「有没有改动」
+    // （不能拿 this.data.username 比，因为 onInput 已经把新值写进去了）
+    origUsername: '',
+    origDisplayName: '',
+
     // 冷却状态
     usernameLocked: false,
     usernameNextText: '',
@@ -47,6 +52,8 @@ Page({
           loading: false,
           username: (u && u.username) || '',
           displayName: (u && u.displayName) || '',
+          origUsername: (u && u.username) || '',
+          origDisplayName: (u && u.displayName) || '',
           role: (u && u.role) || '',
           createdText: u && u.createdAt ? fmt.formatDateTime(u.createdAt) : '',
           usernameLocked: cd.locked,
@@ -73,8 +80,9 @@ Page({
     }
 
     const payload = {}
-    if (username !== this.data.username) payload.username = username
-    if (displayName !== this.data.displayName) payload.displayName = displayName
+    // 和「服务端当前的值」比，而不是和输入框里的值比
+    if (username !== this.data.origUsername) payload.username = username
+    if (displayName !== this.data.origDisplayName) payload.displayName = displayName
     if (!payload.username && !payload.displayName) {
       return wx.showToast({ title: '没有改动', icon: 'none' })
     }
