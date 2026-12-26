@@ -38,6 +38,12 @@
     </view>
   </view>
 
+  <!-- 保管箱密钥不正确（服务端返回 1104） -->
+  <view class="notice" wx:if="{{keyWrong}}">
+    <text>本机保存的保管箱密钥不正确，条目无法解密</text>
+    <text class="item__link" bindtap="onGoKeySettings">去重新输入</text>
+  </view>
+
   <!-- 列表 -->
   <view class="mt-m">
     <view class="loading" wx:if="{{loading}}">加载中…</view>

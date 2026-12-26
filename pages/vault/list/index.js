@@ -12,6 +12,8 @@ Page({
     appId: 'all',
     showAll: false,
     loading: false,
+    // 保管箱密钥带了但不对（服务端返回 1104）：提示用户重新输入密钥
+    keyWrong: false,
 
     // 隐私授权弹窗（内联实现，不再依赖自定义组件）
     privacyVisible: false,
@@ -102,9 +104,13 @@ Page({
           }
         })
 
-        this.setData({ items, apps, loading: false })
+        this.setData({ items, apps, loading: false, keyWrong: false })
       })
-      .catch(() => this.setData({ loading: false }))
+      .catch((err) => {
+        // 1104 = 本机保存的保管箱密钥不对：列表拿不到内容，明确提示用户重新输入
+        const wrongKey = err && err.code === 1104
+        this.setData({ loading: false, keyWrong: wrongKey })
+      })
   },
 
   // ---------- 筛选 / 搜索 ----------
