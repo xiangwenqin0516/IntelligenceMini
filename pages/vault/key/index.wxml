@@ -114,6 +114,54 @@
       </button>
     </view>
 
+    <!-- 备份与恢复 -->
+    <view class="card" wx:if="{{enabled}}">
+      <view class="card__title card__title--sm">备份与恢复</view>
+      <text class="field__hint">
+        密钥只保存在这台设备上。换手机、清缓存、删掉小程序都会丢，
+        <text class="strong">丢了就再也解不开保管箱</text>——所以请务必导出一份存在自己手里。
+      </text>
+
+      <view class="row gap-s mt-m">
+        <button class="btn btn--sm" bindtap="onToggleExport">
+          {{showExport ? '收起备份' : '导出密钥'}}
+        </button>
+        <button class="btn btn--sm" bindtap="onToggleImport">
+          {{showImport ? '收起导入' : '导入密钥'}}
+        </button>
+      </view>
+
+      <view class="mt-m" wx:if="{{showExport}}">
+        <view class="field">
+          <text class="field__label">本机保存的密钥</text>
+          <text class="mono" style="display:block;font-size:28rpx;word-break:break-all;padding:16rpx;background:#f4f5f7;border-radius:8rpx;">{{exportKey || '本机没有保存密钥'}}</text>
+        </view>
+        <view class="row gap-s">
+          <button class="btn btn--primary btn--sm" bindtap="onCopyKey">复制</button>
+          <button class="btn btn--sm" bindtap="onSaveKeyImage">保存到相册</button>
+        </view>
+        <text class="field__hint">复制后请立刻粘贴到备忘录 / 微信收藏；相册里那张图片也可以随时查看。</text>
+      </view>
+
+      <view class="mt-m" wx:if="{{showImport}}">
+        <view class="field">
+          <text class="field__label">粘贴备份的密钥</text>
+          <input
+            class="input"
+            value="{{importKey}}"
+            bindinput="onImportInput"
+            placeholder="粘贴之前导出的密钥"
+          />
+        </view>
+        <button class="btn btn--primary btn--sm" bindtap="onImportKey" loading="{{submitting}}" disabled="{{submitting}}">
+          恢复并验证
+        </button>
+      </view>
+
+      <!-- 生成备份图片用的画布（不在页面上直接显示） -->
+      <canvas type="2d" id="keyCanvas" style="width:620px;height:320px;position:absolute;left:-9999px;top:-9999px;"></canvas>
+    </view>
+
     <!-- 停用 -->
     <view class="card" wx:if="{{enabled}}">
       <view class="card__title card__title--sm">停用自定义密钥</view>

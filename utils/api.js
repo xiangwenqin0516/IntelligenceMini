@@ -26,6 +26,8 @@ const auth = {
   login: (username, password) =>
     http.post('/auth/login', { username, password }, { skipAuthRedirect: true }),
   me: () => http.get('/auth/me'),
+  // 修改自己的昵称与用户名（用户名全局唯一 + 30 天冷却）
+  updateProfile: (data) => http.put('/auth/profile', data),
   changePassword: (oldPassword, newPassword) =>
     http.post('/auth/change-password', { oldPassword, newPassword }),
 }

@@ -83,6 +83,10 @@ Page({
   onGoUsers() {
     wx.navigateTo({ url: '/pages/admin/users/index' })
   },
+
+  onGoProfile() {
+    wx.navigateTo({ url: '/pages/mine/profile/index' })
+  },
   onGoGroups() {
     wx.navigateTo({ url: '/pages/admin/groups/index' })
   },

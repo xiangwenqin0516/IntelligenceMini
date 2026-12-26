@@ -1,5 +1,6 @@
 const api = require('../../../utils/api')
 const storage = require('../../../utils/storage')
+const clipboard = require('../../../utils/clipboard')
 
 /**
  * 保管箱自定义密钥设置。
@@ -27,6 +28,14 @@ Page({
 
     // 本机解锁
     localKey: '',
+
+    // 导出备份
+    showExport: false,
+    exportKey: '',
+
+    // 导入恢复
+    showImport: false,
+    importKey: '',
 
     submitting: false,
     showLocal: false,
@@ -187,5 +196,131 @@ Page({
     this.setData({ showLocal: false, localKey: '' })
     wx.showToast({ title: '已清除本机密钥', icon: 'none' })
     this.load()
+  },
+
+  // ---------- 导出备份 ----------
+  /**
+   * 密钥只存在本机（服务端不存），所以必须让用户自己留一份备份：
+   * 换设备、清缓存、删掉小程序都会丢，丢了就再也解不开。
+   */
+  onToggleExport() {
+    const show = !this.data.showExport
+    this.setData({ showExport: show, exportKey: show ? storage.getVaultKey() || '' : '' })
+  },
+
+  onCopyKey() {
+    const key = this.data.exportKey || storage.getVaultKey()
+    if (!key) return wx.showToast({ title: '本机没有保存密钥', icon: 'none' })
+    // 这里用「纯复制」而不是带自动覆盖的复制：备份要留给用户自己粘贴保存，
+    // 30 秒后被覆盖就来不及了。
+    clipboard
+      .copy(key)
+      .then((res) => {
+        if (res && res.needRetry) {
+          wx.showToast({ title: '已授权，请再点一次「复制」', icon: 'none', duration: 2000 })
+          return
+        }
+        wx.showToast({ title: '已复制，请立刻粘贴到安全的地方保存', icon: 'none', duration: 2600 })
+      })
+      .catch(() => wx.showToast({ title: '复制失败', icon: 'none' }))
+  },
+
+  /** 把密钥渲染成图片存到相册 —— 这是小程序里最实在的「导出到手机」 */
+  onSaveKeyImage() {
+    const key = this.data.exportKey || storage.getVaultKey()
+    if (!key) return wx.showToast({ title: '本机没有保存密钥', icon: 'none' })
+
+    const query = wx.createSelectorQuery().in(this)
+    query
+      .select('#keyCanvas')
+      .fields({ node: true, size: true })
+      .exec((res) => {
+        const item = res && res[0]
+        if (!item || !item.node) {
+          wx.showToast({ title: '生成备份图片失败', icon: 'none' })
+          return
+        }
+        const canvas = item.node
+        const ctx = canvas.getContext('2d')
+        const dpr = (wx.getSystemInfoSync() || {}).pixelRatio || 2
+        const w = 620
+        const h = 320
+        canvas.width = w * dpr
+        canvas.height = h * dpr
+        ctx.scale(dpr, dpr)
+        ctx.fillStyle = '#ffffff'
+        ctx.fillRect(0, 0, w, h)
+        ctx.fillStyle = '#111111'
+        ctx.font = 'bold 26px sans-serif'
+        ctx.fillText('百宝箱 · 保管箱密钥', 28, 56)
+        ctx.font = '22px monospace'
+        ctx.fillText(key, 28, 120)
+        ctx.fillStyle = '#8a8f99'
+        ctx.font = '18px sans-serif'
+        ctx.fillText('拿到这串字符的任何人都能解开你的保管箱，请妥善保管。', 28, 190)
+        ctx.fillText('恢复时把它填进「保管箱密钥 → 导入密钥」即可。', 28, 220)
+
+        wx.canvasToTempFilePath({
+          canvas: canvas,
+          success: (r) => {
+            wx.saveImageToPhotosAlbum({
+              filePath: r.tempFilePath,
+              success: () => wx.showToast({ title: '已保存到相册', icon: 'success' }),
+              fail: (err) => {
+                const msg = (err && err.errMsg) || ''
+                if (msg.indexOf('auth') !== -1 || msg.indexOf('deny') !== -1) {
+                  wx.showModal({
+                    title: '需要相册权限',
+                    content: '保存备份图片需要相册权限，可以在「设置 → 打开设置」里开启。',
+                    confirmText: '打开设置',
+                    success: (m) => {
+                      if (m.confirm) wx.openSetting()
+                    },
+                  })
+                } else {
+                  wx.showToast({ title: '保存失败，请改用「复制」', icon: 'none', duration: 2400 })
+                }
+              },
+            })
+          },
+          fail: () => wx.showToast({ title: '生成备份图片失败', icon: 'none' }),
+        })
+      })
+  },
+
+  // ---------- 导入恢复 ----------
+  onToggleImport() {
+    this.setData({ showImport: !this.data.showImport, importKey: '' })
+  },
+
+  onImportInput(e) {
+    this.setData({ importKey: e.detail.value })
+  },
+
+  onImportKey() {
+    if (this.data.submitting) return
+    const key = (this.data.importKey || '').trim()
+    if (!key) return wx.showToast({ title: '请粘贴备份的密钥', icon: 'none' })
+
+    this.setData({ submitting: true })
+    // 先存再校验：校验用的就是刚存进去的这份
+    storage.setVaultKey(key)
+    api.vault
+      .keyStatus()
+      .then((s) => {
+        this.setData({ submitting: false })
+        if (s && s.keyValid === true) {
+          this.setData({ showImport: false, importKey: '' })
+          wx.showToast({ title: '密钥正确，已恢复', icon: 'success' })
+          this.load()
+        } else {
+          storage.clearVaultKey()
+          wx.showToast({ title: '密钥不正确', icon: 'none', duration: 2200 })
+        }
+      })
+      .catch(() => {
+        this.setData({ submitting: false })
+        storage.clearVaultKey()
+      })
   },
 })

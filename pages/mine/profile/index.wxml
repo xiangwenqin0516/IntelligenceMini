@@ -1,0 +1,44 @@
+<view class="page">
+  <view class="loading" wx:if="{{loading}}">加载中…</view>
+
+  <block wx:else>
+    <view class="card">
+      <view class="card__title card__title--sm">昵称</view>
+      <text class="field__hint">显示在「我的」、列表标题等位置，随时可以改，不限次数。</text>
+      <view class="field mt-s">
+        <input class="input" value="{{displayName}}" bindinput="onInput" data-field="displayName" placeholder="给自己起个名字" maxlength="100" />
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="card__title card__title--sm">用户名</view>
+      <text class="field__hint">登录用的账号，全局唯一；一个月内只允许修改一次。</text>
+
+      <view class="field mt-s">
+        <input
+          class="input"
+          value="{{username}}"
+          bindinput="onInput"
+          data-field="username"
+          placeholder="3-50 位，仅字母数字下划线"
+          maxlength="50"
+          disabled="{{usernameLocked}}"
+        />
+      </view>
+
+      <text class="field__hint" wx:if="{{usernameLocked}}">
+        你于 {{usernameChangedText}} 修改过用户名，30 天内只能改一次，下次可修改时间：{{usernameNextText}}。昵称不受此限制。
+      </text>
+    </view>
+
+    <view class="card">
+      <view class="card__title card__title--sm">账号信息</view>
+      <view class="field__hint">
+        角色：{{role}}<text wx:if="{{createdText}}"> · 注册于 {{createdText}}</text>
+      </view>
+      <button class="btn btn--primary btn--block mt-m" bindtap="onSave" loading="{{submitting}}" disabled="{{submitting}}">
+        保存
+      </button>
+    </view>
+  </block>
+</view>

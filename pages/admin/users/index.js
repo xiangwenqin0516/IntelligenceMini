@@ -8,7 +8,6 @@ const ROLES = [
 
 // 用户名修改冷却天数：一个月内只允许改一次
 const USERNAME_COOLDOWN_DAYS = 30
-const USERNAME_COOLDOWN_MS = USERNAME_COOLDOWN_DAYS * 24 * 3600 * 1000
 
 Page({
   data: {
@@ -101,27 +100,14 @@ Page({
       if (r.value === u.role) roleIndex = i
     })
     // 用户名冷却：最近一次改名后的 30 天内不允许再改
-    let usernameLocked = false
-    let usernameNextText = ''
-    let usernameChangedText = ''
-    if (u.usernameChangedAt) {
-      const last = fmt.parse(u.usernameChangedAt)
-      if (last && !isNaN(last.getTime())) {
-        usernameChangedText = fmt.formatDateTime(u.usernameChangedAt)
-        const next = last.getTime() + USERNAME_COOLDOWN_MS
-        if (next > Date.now()) {
-          usernameLocked = true
-          usernameNextText = fmt.formatDateTime(new Date(next))
-        }
-      }
-    }
+    const cd = fmt.usernameCooldown(u.usernameChangedAt, USERNAME_COOLDOWN_DAYS)
     this.setData({
       sheetVisible: true,
       editing: u,
       roleIndex,
-      usernameLocked,
-      usernameNextText,
-      usernameChangedText,
+      usernameLocked: cd.locked,
+      usernameNextText: cd.nextText,
+      usernameChangedText: cd.changedText,
       form: {
         username: u.username,
         password: '',

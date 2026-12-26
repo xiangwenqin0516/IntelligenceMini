@@ -14,6 +14,13 @@
   <!-- 账号 -->
   <view class="card">
     <view class="card__title card__title--sm">账号</view>
+    <view class="menu" bindtap="onGoProfile">
+      <view class="grow">
+        <text class="menu__label">个人资料</text>
+        <text class="menu__sub">修改昵称与用户名</text>
+      </view>
+      <text class="menu__arrow">›</text>
+    </view>
     <view class="menu" bindtap="onChangePassword">
       <text class="menu__label">修改密码</text>
       <text class="menu__arrow">›</text>

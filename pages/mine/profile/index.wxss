@@ -1,0 +1,4 @@
+/* 个人资料页：复用全局 card / field / btn，这里只补少量局部规则 */
+.field__label {
+  display: block;
+}

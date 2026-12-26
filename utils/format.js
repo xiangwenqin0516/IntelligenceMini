@@ -47,8 +47,29 @@ function formatDate(iso) {
   return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate())
 }
 
-/** 'YYYY-MM-DD' -> 'M月D日' */
-function formatCnDate(ymd) {
+/**
+ * 用户名修改冷却：一个月内只允许改一次。
+ *
+ * @param {string} changedAt 最近一次修改用户名的时刻（ISO），空表示从未改过
+ * @param {number} days 冷却天数
+ * @returns {{locked: boolean, nextText: string, changedText: string}}
+ *   locked=true 表示还在冷却期，nextText 是下次可修改时间
+ */
+function usernameCooldown(changedAt, days) {
+  var res = { locked: false, nextText: '', changedText: '' }
+  if (!changedAt) return res
+  var last = parse(changedAt)
+  if (!last || isNaN(last.getTime())) return res
+  res.changedText = formatDateTime(changedAt)
+  var next = new Date(last.getTime() + (days || 30) * 24 * 3600 * 1000)
+  if (next.getTime() > Date.now()) {
+    res.locked = true
+    res.nextText = formatDateTime(next)
+  }
+  return res
+}
+
+/** 'YYYY-MM-DD' -> 'M月D日' */function formatCnDate(ymd) {
   if (!ymd) return ''
   var p = String(ymd).split('-')
   if (p.length < 3) return ymd
@@ -106,4 +127,5 @@ module.exports = {
   num,
   thousands,
   fromTimestamp,
+  usernameCooldown,
 }
