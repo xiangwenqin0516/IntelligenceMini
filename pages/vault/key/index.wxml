@@ -30,8 +30,8 @@
         <view class="guide__step">
           <view class="guide__num">1</view>
           <view class="grow">
-            <text class="strong">开启：在「启用自定义密钥」里把密钥输入两遍</text>
-            <text class="field__hint">两遍必须一样，点「启用密钥」后会提示「已启用」，密钥自动存在这台手机上。</text>
+            <text class="strong">开启：在「启用自定义密钥」里把密钥输入两遍，点「启用密钥」</text>
+            <text class="field__hint">两遍必须一样，点完会提示「已启用」，密钥自动存在这台手机上。</text>
           </view>
         </view>
 
